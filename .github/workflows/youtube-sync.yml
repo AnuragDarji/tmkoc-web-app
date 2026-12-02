@@ -1,0 +1,57 @@
+# Scheduled, quota-aware YouTube → JSON → MongoDB synchronisation.
+# Edit the cron line to change the schedule (UTC). The script also enforces
+# YOUTUBE_SYNC_INTERVAL_HOURS and never retries after quota exhaustion.
+name: YouTube sync
+
+on:
+  schedule:
+    - cron: '17 */6 * * *' # every 6 hours at :17
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Sync mode'
+        type: choice
+        options: [incremental, full, refresh-stale]
+        default: incremental
+
+permissions:
+  contents: write
+
+concurrency:
+  group: youtube-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      YOUTUBE_CHANNEL_IDS: ${{ vars.YOUTUBE_CHANNEL_IDS }}
+      YOUTUBE_TITLE_FILTER: ${{ vars.YOUTUBE_TITLE_FILTER }}
+      YOUTUBE_DAILY_QUOTA_BUDGET: ${{ vars.YOUTUBE_DAILY_QUOTA_BUDGET || '8000' }}
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      MONGODB_DB: ${{ vars.MONGODB_DB || 'tmkoc' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Sync
+        run: |
+          case "${{ inputs.mode }}" in
+            full) npm run youtube:sync -- --full ;;
+            refresh-stale) npm run youtube:sync -- --refresh-stale ;;
+            *) npm run youtube:sync ;;
+          esac || code=$?
+          # exit 3 = partial success (e.g. quota hit mid-run): still commit progress
+          if [ "${code:-0}" != "0" ] && [ "${code:-0}" != "3" ]; then exit $code; fi
+      - name: Commit updated dataset
+        run: |
+          git config user.name "youtube-sync-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/episodes.json data/storylines.json data/youtube-sync.json
+          git diff --cached --quiet || git commit -m "chore(data): YouTube sync $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push

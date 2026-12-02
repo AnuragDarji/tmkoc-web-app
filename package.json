@@ -1,0 +1,50 @@
+{
+  "name": "tmkoc-luxury-noir-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Luxury Noir episode discovery & streaming platform for Taarak Mehta Ka Ooltah Chashmah (fan-made, uses official YouTube embeds).",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "youtube:sync": "tsx scripts/youtube-sync.ts",
+    "youtube:quota": "tsx scripts/youtube-sync.ts --status",
+    "episodes:import": "tsx scripts/import-episodes.ts",
+    "episodes:export": "tsx scripts/export-episodes.ts",
+    "admin": "tsx scripts/admin.ts",
+    "db:indexes": "tsx scripts/admin.ts indexes",
+    "demo:seed": "tsx scripts/generate-demo-data.ts"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.10",
+    "@vercel/functions": "^3.12.0",
+    "framer-motion": "^14.14.0",
+    "lucide-react": "^1.85.0",
+    "mongoose": "^9.13.1",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.92.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/youtube": "^0.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "mingo": "^7.2.8",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  }
+}

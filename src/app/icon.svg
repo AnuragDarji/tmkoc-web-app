@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#0E0D0B"/>
+  <circle cx="32" cy="32" r="26" fill="none" stroke="#CBB68B" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="22.5" fill="none" stroke="#CBB68B" stroke-opacity=".3" stroke-width="1"/>
+  <text x="32" y="42" text-anchor="middle" font-family="Didot, 'Bodoni 72', Georgia, serif" font-style="italic" font-size="28" fill="#CBB68B">G</text>
+</svg>

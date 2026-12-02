@@ -1,0 +1,138 @@
+[
+  {
+    "slug": "jethalal-gada",
+    "name": "Jethalal Champaklal Gada",
+    "description": "Owner of Gada Electronics and the series' central figure. A big-hearted Gujarati businessman whose schemes and misunderstandings keep landing him in trouble — usually rescued by his closest friend, Taarak Mehta.",
+    "imageUrl": "",
+    "aliases": ["jethalal", "jetha", "jethiya", "jethalal gada"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "daya-gada",
+    "name": "Daya Jethalal Gada",
+    "description": "Jethalal's devoted, deeply religious wife, famous across Gokuldham for her love of garba and her unmistakable cheer.",
+    "imageUrl": "",
+    "aliases": ["daya", "dayaben", "daya bhabhi"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "champaklal-gada",
+    "name": "Champaklal Jayantilal Gada",
+    "description": "Jethalal's father, lovingly called Bapuji — the respected elder of the Gada household who champions traditional values and often keeps his son in line.",
+    "imageUrl": "",
+    "aliases": ["champaklal", "bapuji", "champak chacha"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "tapu-gada",
+    "name": "Tipendra \"Tapu\" Gada",
+    "description": "Son of Jethalal and Daya, and the leader of the Tapu Sena — the society's band of children whose adventures and mischief drive many storylines.",
+    "imageUrl": "",
+    "aliases": ["tapu", "tappu", "tipendra", "tapu sena", "tappu sena"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "taarak-mehta",
+    "name": "Taarak Mehta",
+    "description": "A writer and the show's namesake. Jethalal's trusted friend and adviser, he is the voice of reason who untangles the society's problems.",
+    "imageUrl": "",
+    "aliases": ["taarak", "tarak", "mehta saheb", "mehta sahab"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "anjali-mehta",
+    "name": "Anjali Taarak Mehta",
+    "description": "Taarak Mehta's health-conscious wife, known for keeping her husband on a strict diet of healthy food.",
+    "imageUrl": "",
+    "aliases": ["anjali", "anjali bhabhi"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "atmaram-bhide",
+    "name": "Atmaram Tukaram Bhide",
+    "description": "The proud, rule-abiding secretary of Gokuldham Society and a tuition teacher — never shy about reminding everyone of his post.",
+    "imageUrl": "",
+    "aliases": ["bhide", "atmaram", "bhide master"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "madhavi-bhide",
+    "name": "Madhavi Bhide",
+    "description": "Bhide's wife, who runs a home business making pickles and papad.",
+    "imageUrl": "",
+    "aliases": ["madhavi", "madhavi bhabhi"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "sonu-bhide",
+    "name": "Sonalika \"Sonu\" Bhide",
+    "description": "Daughter of Atmaram and Madhavi Bhide and a core member of the Tapu Sena.",
+    "imageUrl": "",
+    "aliases": ["sonu"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "popatlal-pandey",
+    "name": "Popatlal Pandey",
+    "description": "A journalist with the newspaper Toofan Express and Gokuldham's most famous bachelor, forever hoping his search for a bride will finally succeed.",
+    "imageUrl": "",
+    "aliases": ["popatlal", "popat"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "hansraj-hathi",
+    "name": "Dr. Hansraj Hathi",
+    "description": "The society's cheerful doctor and devoted food lover, living with his wife Komal and son Goli.",
+    "imageUrl": "",
+    "aliases": ["hathi", "dr hathi", "dr. hathi", "doctor hathi"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "roshan-sodhi",
+    "name": "Roshan Singh Sodhi",
+    "description": "A fun-loving Punjabi garage owner who never misses a chance to throw a party, with his wife Roshan and son Gogi.",
+    "imageUrl": "",
+    "aliases": ["sodhi"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "krishnan-iyer",
+    "name": "Krishnan Subramaniam Iyer",
+    "description": "A scientist from South India married to Babita. His friendly rivalry with Jethalal is a long-running source of comedy.",
+    "imageUrl": "",
+    "aliases": ["iyer"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "babita-iyer",
+    "name": "Babita Iyer",
+    "description": "Krishnan Iyer's wife, a warm member of the society — and the person Jethalal most wants to impress.",
+    "imageUrl": "",
+    "aliases": ["babita", "babitaji", "babita ji"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "abdul",
+    "name": "Abdul",
+    "description": "Runs the general store at the society gate and is a trusted friend to every resident of Gokuldham.",
+    "imageUrl": "",
+    "aliases": ["abdul"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "nattu-kaka",
+    "name": "Nattu Kaka",
+    "description": "The veteran employee at Gada Electronics who has worked with the Gada family for years.",
+    "imageUrl": "",
+    "aliases": ["nattu kaka", "natu kaka", "nattu"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "bagha",
+    "name": "Bagha",
+    "description": "Nattu Kaka's nephew and an employee at Gada Electronics, known for his quirky, unpredictable ways.",
+    "imageUrl": "",
+    "aliases": ["bagha"],
+    "relatedEpisodeIds": []
+  }
+]

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "channels": {
+    "UCnSFZ-olBoLGLRUS_3RI2Aw": {
+      "uploadsPlaylistId": "UUnSFZ-olBoLGLRUS_3RI2Aw",
+      "lastFullSyncAt": null
+    },
+    "UC6-F5tO8uklgE9Zy8IvbdFw": {
+      "uploadsPlaylistId": "UU6-F5tO8uklgE9Zy8IvbdFw",
+      "lastFullSyncAt": null
+    },
+    "UCw7xjxzbMwgBSmbeYwqYRMg": {
+      "uploadsPlaylistId": "UUw7xjxzbMwgBSmbeYwqYRMg",
+      "lastFullSyncAt": null
+    }
+  },
+  "lastSuccessAt": "2026-12-02T17:17:07.714Z",
+  "lastAttemptAt": "2026-12-02T17:17:07.714Z",
+  "lastError": null,
+  "quotaHistory": [
+    {
+      "date": "2026-12-02",
+      "used": 935,
+      "requests": 935
+    }
+  ],
+  "runs": [
+    {
+      "at": "2026-12-02T17:17:07.714Z",
+      "mode": "auto",
+      "status": "success",
+      "added": 890,
+      "updated": 1361,
+      "unchanged": 0,
+      "duplicatesSkipped": 0,
+      "unmatched": 27749,
+      "unitsUsed": 935,
+      "message": "Added 890, updated 1361, unchanged 0."
+    }
+  ],
+  "quota": {
+    "date": "2026-12-02",
+    "used": 935,
+    "requests": 935,
+    "byOperation": {
+      "playlistItems.list": {
+        "requests": 334,
+        "units": 334
+      },
+      "channels.list": {
+        "requests": 1,
+        "units": 1
+      },
+      "videos.list": {
+        "requests": 600,
+        "units": 600
+      }
+    },
+    "exhaustedOn": null
+  }
+}
