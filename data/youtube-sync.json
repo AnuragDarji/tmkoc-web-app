@@ -14,19 +14,14 @@
       "lastFullSyncAt": null
     }
   },
-  "lastSuccessAt": "2026-12-03T16:17:05.723Z",
-  "lastAttemptAt": "2026-12-03T16:17:05.723Z",
+  "lastSuccessAt": "2026-12-02T17:17:07.714Z",
+  "lastAttemptAt": "2026-12-02T17:17:07.714Z",
   "lastError": null,
   "quotaHistory": [
     {
       "date": "2026-12-02",
       "used": 935,
       "requests": 935
-    },
-    {
-      "date": "2026-12-03",
-      "used": 28,
-      "requests": 28
     }
   ],
   "runs": [
@@ -41,32 +36,24 @@
       "unmatched": 27749,
       "unitsUsed": 935,
       "message": "Added 890, updated 1361, unchanged 0."
-    },
-    {
-      "at": "2026-12-03T16:17:05.723Z",
-      "mode": "auto",
-      "status": "success",
-      "added": 6,
-      "updated": 4,
-      "unchanged": 0,
-      "duplicatesSkipped": 29,
-      "unmatched": 661,
-      "unitsUsed": 28,
-      "message": "Added 6, updated 4, unchanged 0."
     }
   ],
   "quota": {
-    "date": "2026-12-03",
-    "used": 28,
-    "requests": 28,
+    "date": "2026-12-02",
+    "used": 935,
+    "requests": 935,
     "byOperation": {
       "playlistItems.list": {
-        "requests": 14,
-        "units": 14
+        "requests": 334,
+        "units": 334
+      },
+      "channels.list": {
+        "requests": 1,
+        "units": 1
       },
       "videos.list": {
-        "requests": 14,
-        "units": 14
+        "requests": 600,
+        "units": 600
       }
     },
     "exhaustedOn": null
