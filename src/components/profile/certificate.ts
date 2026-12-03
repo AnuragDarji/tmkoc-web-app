@@ -40,15 +40,33 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, font: (size: numbe
   return size
 }
 
+/** Loads (and caches) an avatar image so the canvas can draw it. Resolves null if it fails. */
+const imageCache = new Map<string, Promise<HTMLImageElement | null>>()
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  let p = imageCache.get(src)
+  if (!p) {
+    p = new Promise((resolve) => {
+      const img = new Image()
+      img.onload = () => resolve(img)
+      img.onerror = () => resolve(null)
+      img.src = src
+    })
+    imageCache.set(src, p)
+  }
+  return p
+}
+
 /** Renders the 1080×1920 fan certificate to a canvas (story format, shareable). */
 export async function renderCertificate(canvas: HTMLCanvasElement, d: CertificateData) {
   const display = fontVar('--font-bodoni', 'Georgia, serif')
   const sans = fontVar('--font-inter', 'system-ui, sans-serif')
-  await Promise.all([
-    document.fonts.load(`400 80px ${display}`),
-    document.fonts.load(`italic 400 80px ${display}`),
-    document.fonts.load(`500 24px ${sans}`),
-  ]).catch(() => {})
+  const avatar = getAvatar(d.avatar)
+  const [, , , avatarImg] = await Promise.all([
+    document.fonts.load(`400 80px ${display}`).catch(() => {}),
+    document.fonts.load(`italic 400 80px ${display}`).catch(() => {}),
+    document.fonts.load(`500 24px ${sans}`).catch(() => {}),
+    loadImage(avatar.src),
+  ])
 
   canvas.width = W
   canvas.height = H
@@ -99,29 +117,50 @@ export async function renderCertificate(canvas: HTMLCanvasElement, d: Certificat
   ctx.fillText('THIS CERTIFIES THAT', W / 2 + 4, 420)
 
   // Avatar disc
-  const a = getAvatar(d.avatar)
   const cy = 600
+  const outerR = 130
+  const innerR = 116
   ctx.beginPath()
-  ctx.arc(W / 2, cy, 130, 0, Math.PI * 2)
+  ctx.arc(W / 2, cy, outerR, 0, Math.PI * 2)
   ctx.fillStyle = '#171512'
   ctx.fill()
+
+  if (avatarImg) {
+    // Cover-fit the image into the inner circle
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(W / 2, cy, innerR, 0, Math.PI * 2)
+    ctx.clip()
+    const scale = Math.max((innerR * 2) / avatarImg.width, (innerR * 2) / avatarImg.height)
+    const dw = avatarImg.width * scale
+    const dh = avatarImg.height * scale
+    ctx.drawImage(avatarImg, W / 2 - dw / 2, cy - dh / 2, dw, dh)
+    ctx.restore()
+  } else {
+    // Fallback: first letter of the avatar label
+    spaced(ctx, 0)
+    ctx.fillStyle = GOLD
+    ctx.font = `italic 400 132px ${display}`
+    ctx.textBaseline = 'middle'
+    ctx.fillText(avatar.label.charAt(0).toUpperCase(), W / 2, cy + 6)
+    ctx.textBaseline = 'alphabetic'
+  }
+
+  // Gold rings
+  ctx.beginPath()
+  ctx.arc(W / 2, cy, outerR, 0, Math.PI * 2)
   ctx.strokeStyle = GOLD
   ctx.lineWidth = 2.5
   ctx.stroke()
   ctx.beginPath()
-  ctx.arc(W / 2, cy, 116, 0, Math.PI * 2)
+  ctx.arc(W / 2, cy, innerR, 0, Math.PI * 2)
   ctx.strokeStyle = 'rgba(203,182,139,0.3)'
   ctx.lineWidth = 1.5
   ctx.stroke()
-  spaced(ctx, 0)
-  ctx.fillStyle = GOLD
-  ctx.font = `italic 400 ${a.monogram.length > 1 ? 96 : 132}px ${display}`
-  ctx.textBaseline = 'middle'
-  ctx.fillText(a.monogram, W / 2, cy + 6)
-  ctx.textBaseline = 'alphabetic'
 
   // Name
   const name = d.displayName || 'Anonymous Fan'
+  spaced(ctx, 0)
   ctx.fillStyle = IVORY
   fitText(ctx, name, (s) => `400 ${s}px ${display}`, W - 260, 112)
   ctx.fillText(name, W / 2, 880)

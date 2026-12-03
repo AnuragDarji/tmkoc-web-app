@@ -9,9 +9,9 @@ import { useActivity, useFavorites, useHistory, useHydrated, usePrefs, useProfil
 import { updateProfile, localDay } from '@/lib/storage/actions'
 import { computeStats } from '@/lib/storage/stats'
 import { displayNameSchema } from '@/lib/validation/schemas'
-import { AVATARS } from '@/utils/fan'
+import { AVATARS, DEFAULT_AVATAR } from '@/utils/fan'
 import { formatWatchTime } from '@/utils/format'
-import { Monogram } from '@/components/ui/monogram'
+import { Avatar } from '@/components/ui/avatar'
 import { ProgressBar } from '@/components/ui/progress-bar'
 import { siteConfig } from '@/config/site'
 import { downloadCertificate, renderCertificate, type CertificateData } from './certificate'
@@ -33,7 +33,7 @@ export function ProfileView({ totalEpisodes, storylineTitles }: { totalEpisodes:
   const [downloading, setDownloading] = useState(false)
   const previewRef = useRef<HTMLCanvasElement>(null)
 
-  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { displayName: '', avatar: 'gokuldham' } })
+  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { displayName: '', avatar: DEFAULT_AVATAR } })
   const avatar = useWatch({ control: form.control, name: 'avatar' })
   const nameDraft = useWatch({ control: form.control, name: 'displayName' })
   useEffect(() => {
@@ -42,7 +42,7 @@ export function ProfileView({ totalEpisodes, storylineTitles }: { totalEpisodes:
 
   const cert: CertificateData = {
     displayName: nameDraft || profile?.displayName || '',
-    avatar: avatar || profile?.avatar || 'gokuldham',
+    avatar: avatar || profile?.avatar || DEFAULT_AVATAR,
     episodesWatched: stats.episodesWatched,
     completed: stats.completed,
     totalWatchSeconds: stats.totalWatchSeconds,
@@ -105,7 +105,7 @@ export function ProfileView({ totalEpisodes, storylineTitles }: { totalEpisodes:
       <div className="space-y-16">
         {/* Identity */}
         <section aria-labelledby="identity" className="grid gap-8 border border-line p-6 sm:grid-cols-[auto_1fr] sm:p-10">
-          <Monogram id={avatar} size={112} />
+          <Avatar id={avatar} size={112} />
           <div>
             <p className="eyebrow">{stats.level.level.title}</p>
             <h2 id="identity" className="mt-3 font-display text-4xl text-ivory">{nameDraft || profile.displayName || <span className="italic text-muted">Anonymous fan</span>}</h2>
@@ -145,12 +145,12 @@ export function ProfileView({ totalEpisodes, storylineTitles }: { totalEpisodes:
               {form.formState.errors.displayName && <p className="mt-2 text-xs text-danger">{form.formState.errors.displayName.message}</p>}
             </div>
             <fieldset>
-              <legend className="eyebrow mb-4">Character-inspired avatar</legend>
-              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+              <legend className="eyebrow mb-4">Choose your avatar</legend>
+              <div className="grid max-h-[28rem] grid-cols-3 gap-3 overflow-y-auto pr-1 sm:grid-cols-4 lg:grid-cols-6">
                 {AVATARS.map((a) => (
                   <label key={a.id} className={`flex cursor-pointer flex-col items-center gap-3 border p-4 text-center transition-colors ${avatar === a.id ? 'border-gold bg-hover' : 'border-line hover:border-gold/50'}`}>
                     <input type="radio" value={a.id} {...form.register('avatar')} className="sr-only" />
-                    <Monogram id={a.id} size={52} />
+                    <Avatar id={a.id} size={52} />
                     <span className="text-[0.65rem] leading-tight text-stone">{a.label}</span>
                   </label>
                 ))}
