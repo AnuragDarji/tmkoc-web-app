@@ -14,7 +14,8 @@ type AvatarProps = {
 
 export function Avatar({ id, size = 48, className = '', priority = false }: AvatarProps) {
   const avatar = getAvatar(id)
-  const [failed, setFailed] = useState(false)
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const failed = failedSrc === avatar.src
 
   const base = `shrink-0 rounded-full border border-line ${className}`
 
@@ -23,6 +24,7 @@ export function Avatar({ id, size = 48, className = '', priority = false }: Avat
       <span
         role="img"
         aria-label={avatar.label}
+        title={avatar.label}
         className={`${base} inline-flex items-center justify-center bg-hover font-display text-gold`}
         style={{ width: size, height: size, fontSize: size * 0.4 }}
       >
@@ -36,12 +38,13 @@ export function Avatar({ id, size = 48, className = '', priority = false }: Avat
     <img
       src={avatar.src}
       alt={avatar.label}
+      title={avatar.label}
       width={size}
       height={size}
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
       draggable={false}
-      onError={() => setFailed(true)}
+      onError={() => setFailedSrc(avatar.src)}
       className={`${base} object-cover`}
       style={{ width: size, height: size }}
     />

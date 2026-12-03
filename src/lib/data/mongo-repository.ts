@@ -4,7 +4,10 @@ import { CharacterModel, EpisodeModel, StorylineModel } from '@/models'
 import type { Character, Episode, EpisodeCard, EpisodeQuery, Storyline } from '@/types'
 import type { CatalogRepository, CharacterSummary, StorylineSummary } from './repository'
 import { buildEpisodeListPipeline, PUBLISHED } from './mongo-pipelines'
+import { JsonRepository } from './json-repository'
 import { youtubeThumb } from '@/utils/format'
+
+const jsonFallback = new JsonRepository()
 
 /** Same fields for find() (string form keeps Mongoose projection typing happy). */
 const CARD_FIELDS = '-_id episodeNumber title releaseDate duration thumbnailUrl primaryVideoId storylineId description'
@@ -119,9 +122,11 @@ export class MongoRepository implements CatalogRepository {
     await this.db()
     const page = Math.max(1, query.page ?? 1)
     const limit = Math.min(60, Math.max(1, query.limit ?? 24))
-    const related = query.character
-      ? ((await CharacterModel.findOne({ slug: query.character }, { relatedEpisodeIds: 1 }).lean())?.relatedEpisodeIds ?? [])
-      : []
+    let related: number[] = []
+    if (query.character) {
+      const charDoc = await CharacterModel.findOne({ slug: query.character }, { relatedEpisodeIds: 1 }).lean()
+      related = charDoc?.relatedEpisodeIds ?? (await jsonFallback.getCharacter(query.character))?.relatedEpisodeIds ?? []
+    }
     const pipeline = buildEpisodeListPipeline({ ...query, page, limit }, related)
     const [res] = await EpisodeModel.aggregate<{ items: Raw[]; total: { n: number }[] }>(pipeline).allowDiskUse(true)
     const total = res?.total[0]?.n ?? 0
@@ -281,14 +286,16 @@ export class MongoRepository implements CatalogRepository {
   async listCharacters() {
     await this.db()
     const docs = await CharacterModel.find({}).sort({ name: 1 }).lean()
-    return this.withCounts(docs.map((d) => toCharacter(d as Raw)))
+    const chars = docs.length ? docs.map((d) => toCharacter(d as Raw)) : await jsonFallback.listCharacters()
+    return this.withCounts(chars)
   }
 
   async getCharacter(slug: string) {
     await this.db()
     const doc = await CharacterModel.findOne({ slug }).lean()
-    if (!doc) return null
-    const [c] = await this.withCounts([toCharacter(doc as Raw)])
+    const char = doc ? toCharacter(doc as Raw) : await jsonFallback.getCharacter(slug)
+    if (!char) return null
+    const [c] = await this.withCounts([char])
     return c
   }
 
@@ -296,6 +303,7 @@ export class MongoRepository implements CatalogRepository {
     if (!slugs.length) return []
     await this.db()
     const docs = await CharacterModel.find({ slug: { $in: slugs } }).lean()
-    return this.withCounts(docs.map((d) => toCharacter(d as Raw)))
+    const chars = docs.length ? docs.map((d) => toCharacter(d as Raw)) : await jsonFallback.getCharacters(slugs)
+    return this.withCounts(chars)
   }
 }

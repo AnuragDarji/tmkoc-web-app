@@ -41,7 +41,7 @@ async function syncDatabase(report: SyncReport) {
     console.log('  • MONGODB_URI not set — JSON updated; run `npm run episodes:import` later to load MongoDB.')
     return
   }
-  const { connect, disconnect, upsertEpisodes, upsertStorylines } = await import('./lib/db')
+  const { connect, disconnect, upsertCharacters, upsertEpisodes, upsertStorylines } = await import('./lib/db')
   const { EpisodeModel, StorylineModel } = await import('../src/models')
   await connect()
   try {
@@ -54,6 +54,7 @@ async function syncDatabase(report: SyncReport) {
     const list = store.readEpisodes().filter((e) => changed.has(e.episodeNumber))
     const res = await upsertEpisodes(list)
     await upsertStorylines(store.readStorylines())
+    await upsertCharacters(store.readCharacters())
     console.log(`  • MongoDB: ${res.upserted} inserted, ${res.modified} updated`)
   } finally {
     await disconnect()

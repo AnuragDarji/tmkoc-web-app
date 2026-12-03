@@ -1,18 +1,18 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { CharacterSummary } from '@/lib/data/repository'
-import { CharacterPlate } from '@/components/ui/monogram'
+import { CharacterPortrait } from '@/components/characters/character-portrait'
 import { truncate } from '@/utils/format'
 
 export function CharacterCard({ character, storylines }: { character: CharacterSummary; storylines: { slug: string; title: string }[] }) {
   return (
     <article className="group relative flex h-full flex-col border border-line transition-colors duration-500 hover:border-gold/55 hover:bg-noir-2">
       <div className="relative aspect-[4/3] overflow-hidden">
-        {character.imageUrl ? (
-          <Image src={character.imageUrl} alt={character.name} fill sizes="(max-width: 640px) 92vw, 25vw" className="object-cover" />
-        ) : (
-          <CharacterPlate name={character.name} className="h-full w-full transition-transform duration-[900ms] group-hover:scale-[1.04]" />
-        )}
+        <CharacterPortrait
+          character={character}
+          sizes="(max-width: 640px) 92vw, 25vw"
+          className="transition-transform duration-[900ms] group-hover:scale-[1.04]"
+          imageClassName="transition-transform duration-[900ms] group-hover:scale-[1.04]"
+        />
       </div>
       <div className="flex flex-1 flex-col p-5">
         <h2 className="font-display text-2xl leading-tight text-ivory">

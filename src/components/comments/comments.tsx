@@ -8,8 +8,8 @@ import type { CommentDTO } from '@/types'
 import { useProfile } from '@/hooks/use-local'
 import { updateProfile } from '@/lib/storage/actions'
 import { displayNameSchema } from '@/lib/validation/schemas'
-import { Monogram } from '@/components/ui/monogram'
-import { DEFAULT_AVATAR } from '@/utils/fan'
+import { Avatar } from '@/components/ui/avatar'
+import { getAvatar } from '@/utils/fan'
 
 const formSchema = z.object({
   displayName: displayNameSchema,
@@ -83,7 +83,7 @@ export function Comments({ episodeId }: { episodeId: number }) {
     const r = await fetch('/api/comments', {
       method: 'POST',
       headers: headers(),
-      body: JSON.stringify({ episodeId, displayName: values.displayName, avatar: profile?.avatar ?? DEFAULT_AVATAR, comment: values.comment, website: values.website ?? '' }),
+      body: JSON.stringify({ episodeId, displayName: values.displayName, avatar: getAvatar(profile?.avatar).id, comment: values.comment, website: values.website ?? '' }),
     })
     if (!r.ok) {
       setFormError((await r.json().catch(() => ({}))).error ?? 'Could not post comment')
@@ -138,7 +138,7 @@ export function Comments({ episodeId }: { episodeId: number }) {
 
       <form onSubmit={form.handleSubmit(onSubmit)} className="mb-12 grid gap-4 border border-line p-5 sm:p-6" noValidate>
         <div className="flex items-center gap-4">
-          <Monogram id={profile?.avatar} size={40} />
+          <Avatar id={profile?.avatar} size={40} />
           <div className="flex-1">
             <label className="sr-only" htmlFor="c-name">Display name</label>
             <input id="c-name" {...form.register('displayName')} placeholder="Your display name" className="field" maxLength={32} />
@@ -208,7 +208,7 @@ function CommentItem({ c, onLike, onReport, onDelete, onEdit }: { c: CommentDTO;
   const [confirmDelete, setConfirmDelete] = useState(false)
   return (
     <li className="flex gap-4 py-6">
-      <Monogram id={c.avatar} size={38} />
+      <Avatar id={c.avatar} size={38} />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="text-sm font-medium text-ivory">{c.displayName}</span>

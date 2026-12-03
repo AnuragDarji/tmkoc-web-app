@@ -134,5 +134,165 @@
     "imageUrl": "",
     "aliases": ["bagha"],
     "relatedEpisodeIds": []
+  },
+  {
+    "slug": "roshan-kaur-sodhi",
+    "name": "Roshan Kaur Sodhi",
+    "description": "Roshan Singh Sodhi's loving wife and Gogi's mother — patient, warm-hearted, and always keeping Sodhi's party plans in check.",
+    "imageUrl": "",
+    "aliases": ["roshan", "roshan bhabhi", "roshan kaur"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "komal-hathi",
+    "name": "Komal Hansraj Hathi",
+    "description": "Dr. Hathi's wife and Goli's mother, famous for her affectionate catchphrase \"Oh come on!\" and her warm presence in Gokuldham.",
+    "imageUrl": "",
+    "aliases": ["komal", "komal bhabhi"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "goli-hathi",
+    "name": "Gulabkumar \"Goli\" Hathi",
+    "description": "Son of Dr. Hathi and Komal, a playful member of Tapu Sena who shares his father's love of food and Jethalal's snacks.",
+    "imageUrl": "",
+    "aliases": ["goli", "gulabkumar"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "gogi-sodhi",
+    "name": "Gurucharan \"Gogi\" Sodhi",
+    "description": "The youngest member of Tapu Sena and the energetic son of Roshan Singh and Roshan Kaur Sodhi.",
+    "imageUrl": "",
+    "aliases": ["gogi", "gurucharan"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "pinku",
+    "name": "Pankaj \"Pinku\" Diwan Sahay",
+    "description": "Tapu's loyal friend and core member of Tapu Sena, always ready to back up the group's plans.",
+    "imageUrl": "",
+    "aliases": ["pinku", "pankaj"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "bawri",
+    "name": "Bawri Dhondulal Kanpuria",
+    "description": "Bagha's devoted fiancée, famous for forgetting people's names and her cheerful \"Haye haye, galti se mistake ho gayi.\"",
+    "imageUrl": "",
+    "aliases": ["bawri", "bauri"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "sundar",
+    "name": "Sundarlal",
+    "description": "Daya's scheming younger brother from Ahmedabad, whose surprise visits inevitably spell financial trouble for Jethalal.",
+    "imageUrl": "",
+    "aliases": ["sundar", "sundarlal"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "chalu-pandey",
+    "name": "Inspector Chalu Pandey",
+    "description": "Gokuldham's strict yet flustered police inspector whose cases are somehow always solved by the society residents first.",
+    "imageUrl": "",
+    "aliases": ["chalu pandey", "inspector pandey", "chalupandey"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "rita-reporter",
+    "name": "Rita Reporter",
+    "description": "A sharp, fearless journalist for Kal Tak News who lives in Gokuldham Society and covers every major society happening.",
+    "imageUrl": "",
+    "aliases": ["rita", "rita reporter"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "mohanlal-matka-king",
+    "name": "Mohanlal Matka King",
+    "description": "A wealthy, flamboyant former resident of Gokuldham Society known for his gold chains, bodyguards, and grand gestures.",
+    "imageUrl": "",
+    "aliases": ["mohanlal", "matka king"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "magan",
+    "name": "Magan",
+    "description": "The quiet, dependable assistant at Gada Electronics who works alongside Nattu Kaka and Bagha.",
+    "imageUrl": "",
+    "aliases": ["magan"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "baka",
+    "name": "Baka",
+    "description": "Sundarlal's quirky friend from Ahmedabad with his signature catchphrase \"Kem palty!\" who often accompanies Sundar's schemes.",
+    "imageUrl": "",
+    "aliases": ["baka", "kem palty"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "gafur-ghisela",
+    "name": "Gafur Ghisela",
+    "description": "A memorable visitor to Gokuldham known for his comic confrontations and sharp one-liners.",
+    "imageUrl": "",
+    "aliases": ["gafur", "gafur ghisela"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "jaldevta",
+    "name": "Jaldevta",
+    "description": "The unforgettable spirit from Gokuldham's water-shortage episode who taught everyone to value every drop.",
+    "imageUrl": "",
+    "aliases": ["jaldevta"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "bansari",
+    "name": "Bansari",
+    "description": "A memorable recurring character connected to the society's stories and festivities.",
+    "imageUrl": "",
+    "aliases": ["bansari"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "mr-diwan",
+    "name": "Mr. Diwan",
+    "description": "Pinku's father, whose secret career kept his family's story one of Gokuldham's biggest mysteries.",
+    "imageUrl": "",
+    "aliases": ["mr diwan", "diwan"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "ratan",
+    "name": "Ratan",
+    "description": "A memorable guest character from the Gokuldham Society episodes.",
+    "imageUrl": "",
+    "aliases": ["ratan"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "roopa",
+    "name": "Roopa",
+    "description": "A memorable guest character from the Gokuldham Society episodes.",
+    "imageUrl": "",
+    "aliases": ["roopa"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "veer",
+    "name": "Veer",
+    "description": "A memorable guest character from the Gokuldham Society episodes.",
+    "imageUrl": "",
+    "aliases": ["veer"],
+    "relatedEpisodeIds": []
+  },
+  {
+    "slug": "asit-modi",
+    "name": "Asit Kumarr Modi",
+    "description": "The creator and producer of Taarak Mehta Ka Ooltah Chashmah, who occasionally makes cameo appearances in Gokuldham Society.",
+    "imageUrl": "",
+    "aliases": ["asit modi", "asit kumarr modi"],
+    "relatedEpisodeIds": []
   }
 ]

@@ -6,7 +6,7 @@ import type { LeaderboardEntry } from '@/types'
 import { useActivity, useHistory, useHydrated, useProfile } from '@/hooks/use-local'
 import { computeStats } from '@/lib/storage/stats'
 import { localDay } from '@/lib/storage/actions'
-import { Monogram } from '@/components/ui/monogram'
+import { Avatar } from '@/components/ui/avatar'
 import { EmptyState } from '@/components/ui/empty-state'
 import { formatWatchTime } from '@/utils/format'
 
@@ -32,7 +32,7 @@ export function LeaderboardView({ totalEpisodes }: { totalEpisodes: number }) {
     <section className="border border-line p-6 sm:p-8" aria-labelledby="local-stats">
       <p className="eyebrow mb-3 flex items-center gap-2"><Smartphone className="size-3.5" strokeWidth={1.25} /> Local statistics · not verified</p>
       <div className="flex items-center gap-5">
-        <Monogram id={profile?.avatar} size={56} />
+        <Avatar id={profile?.avatar} size={56} />
         <div>
           <h2 id="local-stats" className="font-display text-2xl text-ivory">{profile?.displayName || 'You'}</h2>
           <p className="meta mt-1">{local.level.level.title}</p>
@@ -99,7 +99,7 @@ export function LeaderboardView({ totalEpisodes }: { totalEpisodes: number }) {
                     <td className={`px-4 py-4 font-display text-2xl ${e.rank <= 3 ? 'italic text-gold' : 'text-stone'}`}>{e.rank}</td>
                     <td className="px-4 py-4">
                       <span className="flex items-center gap-3">
-                        <Monogram id={e.avatar} size={34} />
+                        <Avatar id={e.avatar} size={34} />
                         <span className="text-ivory">{e.displayName}</span>
                         {e.isMe && <span className="meta text-gold">You</span>}
                       </span>

@@ -5,7 +5,7 @@ const CommentSchema = new Schema(
   {
     episodeId: { type: Number, required: true },
     displayName: { type: String, required: true, maxlength: 32 },
-    avatar: { type: String, default: 'gokuldham' },
+    avatar: { type: String, default: 'jethalal' },
     /** HMAC-SHA256 of the browser ownership token. The raw token is never stored. */
     anonymousOwnerTokenHash: { type: String, required: true, select: false },
     comment: { type: String, required: true, maxlength: 1000 },

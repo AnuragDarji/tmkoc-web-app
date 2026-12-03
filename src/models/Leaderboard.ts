@@ -10,7 +10,7 @@ const LeaderboardSchema = new Schema(
     /** HMAC of the browser's anonymous visitor ID (raw ID never stored). */
     anonymousVisitorId: { type: String, required: true },
     displayName: { type: String, default: 'Anonymous Fan', maxlength: 32 },
-    avatar: { type: String, default: 'gokuldham' },
+    avatar: { type: String, default: 'jethalal' },
     validatedWatchCount: { type: Number, default: 0 },
     /** seconds of server-credited playback */
     totalWatchTime: { type: Number, default: 0 },

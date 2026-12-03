@@ -1,16 +1,26 @@
 import { getAvatar } from '@/utils/fan'
 
+function initialsFor(label: string): string {
+  const words = label
+    .replace(/["“”()]/g, '')
+    .split(/\s+/)
+    .filter((w) => /^[A-Za-z]/.test(w) && !/^(?:Dr|Mr)\.?$/i.test(w))
+  if (words.length >= 2) return `${words[0][0]}${words[1][0]}`.toUpperCase()
+  return (words[0]?.[0] ?? label.charAt(0) ?? 'G').toUpperCase()
+}
+
 /** Original monogram avatar (no character likenesses). */
 export function Monogram({ id, size = 40, className = '' }: { id?: string | null; size?: number; className?: string }) {
   const a = getAvatar(id)
+  const monogram = initialsFor(a.label)
   return (
     <span
       title={a.label}
       className={`relative inline-flex shrink-0 items-center justify-center rounded-full border border-gold/60 bg-noir-2 font-display italic text-gold ${className}`}
-      style={{ width: size, height: size, fontSize: size * (a.monogram.length > 1 ? 0.34 : 0.44) }}
+      style={{ width: size, height: size, fontSize: size * (monogram.length > 1 ? 0.34 : 0.44) }}
     >
       <span className="absolute inset-[3px] rounded-full border border-line" aria-hidden />
-      {a.monogram}
+      {monogram}
     </span>
   )
 }

@@ -10,7 +10,7 @@ export default async function ProfilePage() {
   const [stats, storylines] = await Promise.all([getStats(), listStorylines()])
   return (
     <>
-      <PageHeader eyebrow="Fan Profile" title={<>A fan, <em className="text-gold">anonymously.</em></>} intro="No sign-up, no password. Choose a name and an original monogram avatar, follow your statistics and download your certificate." />
+      <PageHeader eyebrow="Fan Profile" title={<>A fan, <em className="text-gold">anonymously.</em></>} intro="No sign-up, no password. Choose a name and a character avatar, follow your statistics and download your certificate." />
       <ProfileView totalEpisodes={stats.totalEpisodes} storylineTitles={Object.fromEntries(storylines.map((s) => [s.slug, s.title]))} />
     </>
   )

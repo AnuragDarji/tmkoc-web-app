@@ -129,3 +129,57 @@ export function getAvatar(id: string | undefined | null): AvatarOption {
   const key = id ? (LEGACY_IDS[id] ?? id) : DEFAULT_AVATAR
   return AVATARS.find((a) => a.id === key) ?? AVATARS[0]
 }
+
+/** Maps character slugs (from data/characters.json) to avatar ids in AVATARS. */
+const CHARACTER_AVATAR_IDS: Record<string, string> = {
+  'jethalal-gada': 'jethalal',
+  'daya-gada': 'daya',
+  'champaklal-gada': 'champaklal',
+  'tapu-gada': 'tapu',
+  'taarak-mehta': 'mehta',
+  'anjali-mehta': 'anjali',
+  'atmaram-bhide': 'bhide',
+  'madhavi-bhide': 'madhavi',
+  'sonu-bhide': 'sonu',
+  'popatlal-pandey': 'popatlal',
+  'hansraj-hathi': 'hathi',
+  'komal-hathi': 'komal',
+  'goli-hathi': 'goli',
+  'roshan-sodhi': 'sodhi',
+  'roshan-kaur-sodhi': 'roshan',
+  'gogi-sodhi': 'gogi',
+  'krishnan-iyer': 'iyer',
+  'babita-iyer': 'babita',
+  abdul: 'abdul',
+  'nattu-kaka': 'nattukaka',
+  bagha: 'bagha',
+  bawri: 'bawri',
+  pinku: 'pinku',
+  sundar: 'sundar',
+  'chalu-pandey': 'chalupandey',
+  'rita-reporter': 'rita',
+  'mohanlal-matka-king': 'mohanlal',
+  magan: 'magan',
+  baka: 'baka',
+  'gafur-ghisela': 'gafur',
+  jaldevta: 'jaldevta',
+  bansari: 'bansari',
+  'mr-diwan': 'mrdiwan',
+  ratan: 'ratan',
+  roopa: 'roopa',
+  veer: 'veer',
+  'asit-modi': 'asitmodi',
+}
+
+/** Resolves a character's bundled avatar image (from /avatars), or null if none exists. */
+export function getCharacterAvatar(slug: string, aliases: string[] = []): AvatarOption | null {
+  const bySlug = CHARACTER_AVATAR_IDS[slug] ?? slug.replace(/-/g, '')
+  const direct = AVATARS.find((a) => a.id === bySlug || a.id === slug)
+  if (direct) return direct
+  for (const alias of aliases) {
+    const clean = alias.toLowerCase().replace(/[^a-z0-9]/g, '')
+    const hit = AVATARS.find((a) => a.id === clean)
+    if (hit) return hit
+  }
+  return null
+}

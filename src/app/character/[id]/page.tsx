@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getCharacter, listEpisodes, listStorylines } from '@/services/catalog'
-import { CharacterPlate } from '@/components/ui/monogram'
+import { CharacterPortrait } from '@/components/characters/character-portrait'
 import { EpisodeGrid } from '@/components/episodes/episode-grid'
 import { EmptyState } from '@/components/ui/empty-state'
 import { truncate } from '@/utils/format'
@@ -32,7 +32,9 @@ export default async function CharacterPage({ params, searchParams }: PageProps<
           <Link href="/characters" className="hover:text-gold">Characters</Link> <span className="text-muted">/</span> <span className="text-ivory">{c.name}</span>
         </nav>
         <div className="grid gap-10 md:grid-cols-[18rem_1fr] md:gap-16">
-          <CharacterPlate name={c.name} className="aspect-[4/5] w-full max-w-72 border border-line" />
+          <div className="relative aspect-[4/5] w-full max-w-72 overflow-hidden border border-line">
+            <CharacterPortrait character={c} sizes="(max-width: 768px) 92vw, 18rem" />
+          </div>
           <div>
             <p className="eyebrow mb-4">Resident of Gokuldham</p>
             <h1 className="font-display text-[2.6rem] leading-[1.03] text-ivory sm:text-[4rem]">{c.name}</h1>

@@ -9,7 +9,7 @@ import { useActivity, useFavorites, useHistory, useHydrated, usePrefs, useProfil
 import { updateProfile, localDay } from '@/lib/storage/actions'
 import { computeStats } from '@/lib/storage/stats'
 import { displayNameSchema } from '@/lib/validation/schemas'
-import { AVATARS, DEFAULT_AVATAR } from '@/utils/fan'
+import { AVATARS, DEFAULT_AVATAR, getAvatar } from '@/utils/fan'
 import { formatWatchTime } from '@/utils/format'
 import { Avatar } from '@/components/ui/avatar'
 import { ProgressBar } from '@/components/ui/progress-bar'
@@ -37,12 +37,12 @@ export function ProfileView({ totalEpisodes, storylineTitles }: { totalEpisodes:
   const avatar = useWatch({ control: form.control, name: 'avatar' })
   const nameDraft = useWatch({ control: form.control, name: 'displayName' })
   useEffect(() => {
-    if (profile) form.reset({ displayName: profile.displayName, avatar: profile.avatar })
+    if (profile) form.reset({ displayName: profile.displayName, avatar: getAvatar(profile.avatar).id })
   }, [profile?.visitorId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const cert: CertificateData = {
     displayName: nameDraft || profile?.displayName || '',
-    avatar: avatar || profile?.avatar || DEFAULT_AVATAR,
+    avatar: avatar || getAvatar(profile?.avatar).id,
     episodesWatched: stats.episodesWatched,
     completed: stats.completed,
     totalWatchSeconds: stats.totalWatchSeconds,
@@ -105,7 +105,7 @@ export function ProfileView({ totalEpisodes, storylineTitles }: { totalEpisodes:
       <div className="space-y-16">
         {/* Identity */}
         <section aria-labelledby="identity" className="grid gap-8 border border-line p-6 sm:grid-cols-[auto_1fr] sm:p-10">
-          <Avatar id={avatar} size={112} />
+          <Avatar id={avatar} size={112} priority />
           <div>
             <p className="eyebrow">{stats.level.level.title}</p>
             <h2 id="identity" className="mt-3 font-display text-4xl text-ivory">{nameDraft || profile.displayName || <span className="italic text-muted">Anonymous fan</span>}</h2>

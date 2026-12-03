@@ -16,7 +16,7 @@ export default function AboutPage() {
         </section>
         <section className={block}>
           <h2 className="eyebrow">Ownership</h2>
-          <p>The series, its characters, videos, artwork and trademarks belong to their respective owners. This site uses no official artwork for characters — avatars and character plates are original typographic designs.</p>
+          <p>The series, its characters, videos, artwork and trademarks belong to their respective owners. Character plates are original typographic designs.</p>
         </section>
         <section id="privacy" className={block}>
           <h2 className="eyebrow">Privacy</h2>
