@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, Search, Shuffle, SlidersHorizontal, X } from 'lucide-react'
 import type { EpisodeCard as Card, Paginated, SortKey, WatchedFilter } from '@/types'
 import { EpisodeGrid } from './episode-grid'
@@ -213,6 +214,56 @@ export function Discovery({
   const selectCls = 'field appearance-none bg-[length:10px] bg-[right_1rem_center] bg-no-repeat pr-10 text-xs uppercase tracking-(--tracking-tight-label)'
   const chevron = { backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23CBB68B' fill='none'/%3E%3C/svg%3E\")" }
 
+  // Mobile: lock page scroll behind the filter sheet and let Escape close it.
+  useEffect(() => {
+    if (!panelOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPanelOpen(false)
+    window.addEventListener('keydown', onKey)
+    const prev = document.documentElement.style.overflow
+    if (window.matchMedia('(max-width: 639px)').matches) document.documentElement.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.documentElement.style.overflow = prev
+    }
+  }, [panelOpen])
+
+  const yearSelect = (
+    <select aria-label="Filter by release year" value={filters.year} onChange={(e) => set({ year: e.target.value })} className={selectCls} style={chevron}>
+      <option value="">All years</option>
+      {years.map((y) => (
+        <option key={y} value={y}>
+          {y}
+        </option>
+      ))}
+    </select>
+  )
+  const storylineSelect = (
+    <select aria-label="Filter by storyline" value={filters.storyline} onChange={(e) => set({ storyline: e.target.value })} className={selectCls} style={chevron}>
+      <option value="">All storylines</option>
+      {storylines.map((s) => (
+        <option key={s.slug} value={s.slug}>
+          {s.title}
+        </option>
+      ))}
+    </select>
+  )
+  const statusToggle = (
+    <div className="grid grid-cols-3 border border-line" role="radiogroup" aria-label="Watched status">
+      {(['all', 'unwatched', 'watched'] as WatchedFilter[]).map((s) => (
+        <button
+          key={s}
+          type="button"
+          role="radio"
+          aria-checked={filters.status === s}
+          onClick={() => set({ status: s })}
+          className={`min-h-11 text-[0.65rem] uppercase tracking-(--tracking-tight-label) transition-colors ${filters.status === s ? 'bg-gold text-noir' : 'text-stone hover:bg-hover hover:text-ivory'}`}
+        >
+          {s}
+        </button>
+      ))}
+    </div>
+  )
+
   return (
     <div className="page">
       {/* Controls */}
@@ -241,47 +292,68 @@ export function Discovery({
               <Shuffle className="size-4" strokeWidth={1.25} />
             </button>
           )}
-          <button type="button" onClick={() => setPanelOpen((o) => !o)} aria-expanded={panelOpen} className={`btn btn-outline ${activeCount ? 'border-gold text-gold' : ''}`}>
+          <button
+            type="button"
+            onClick={() => setPanelOpen((o) => !o)}
+            aria-expanded={panelOpen}
+            aria-haspopup="dialog"
+            aria-label={activeCount ? `Filters, ${activeCount} active` : 'Filters'}
+            className={`btn btn-outline relative size-11 shrink-0 rounded-full px-0 sm:w-auto sm:rounded-none sm:px-6 ${activeCount ? 'border-gold text-gold' : ''}`}
+          >
             <SlidersHorizontal className="size-4" strokeWidth={1.25} />
-            Filters{activeCount ? ` · ${activeCount}` : ''}
+            <span className="hidden sm:inline">Filters{activeCount ? ` · ${activeCount}` : ''}</span>
+            {activeCount > 0 && (
+              <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-gold text-[0.6rem] font-semibold leading-none text-noir sm:hidden">{activeCount}</span>
+            )}
           </button>
         </div>
         {panelOpen && (
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <select aria-label="Filter by release year" value={filters.year} onChange={(e) => set({ year: e.target.value })} className={selectCls} style={chevron}>
-              <option value="">All years</option>
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-            <select aria-label="Filter by storyline" value={filters.storyline} onChange={(e) => set({ storyline: e.target.value })} className={selectCls} style={chevron}>
-              <option value="">All storylines</option>
-              {storylines.map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.title}
-                </option>
-              ))}
-            </select>
-            <div className="grid grid-cols-3 border border-line" role="radiogroup" aria-label="Watched status">
-              {(['all', 'unwatched', 'watched'] as WatchedFilter[]).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  role="radio"
-                  aria-checked={filters.status === s}
-                  onClick={() => set({ status: s })}
-                  className={`min-h-11 text-[0.65rem] uppercase tracking-(--tracking-tight-label) transition-colors ${filters.status === s ? 'bg-gold text-noir' : 'text-stone hover:bg-hover hover:text-ivory'}`}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
+          <div className="mt-4 hidden gap-3 sm:grid sm:grid-cols-3">
+            {yearSelect}
+            {storylineSelect}
+            {statusToggle}
           </div>
         )}
         <RangeStrip value={filters.range} lastEpisode={latest} onChange={(range) => set({ range })} />
       </div>
+
+      {panelOpen &&
+        createPortal(
+          <div className="fixed inset-0 z-[60] sm:hidden" role="dialog" aria-modal="true" aria-label="Filter episodes">
+            <button type="button" aria-label="Close filters" className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setPanelOpen(false)} />
+            <div className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col border-t border-line-strong bg-noir-2 pb-[env(safe-area-inset-bottom)]">
+              <div className="flex items-center justify-between border-b border-line px-5 py-4">
+                <h2 className="font-display text-xl italic text-ivory">Filters{activeCount ? ` · ${activeCount}` : ''}</h2>
+                <button type="button" className="btn-icon rounded-full" aria-label="Close filters" onClick={() => setPanelOpen(false)}>
+                  <X className="size-4" strokeWidth={1.25} />
+                </button>
+              </div>
+              <div className="grid gap-5 overflow-y-auto p-5">
+                <div className="grid gap-2">
+                  <span className="meta">Release year</span>
+                  {yearSelect}
+                </div>
+                <div className="grid gap-2">
+                  <span className="meta">Storyline</span>
+                  {storylineSelect}
+                </div>
+                <div className="grid gap-2">
+                  <span className="meta">Status</span>
+                  {statusToggle}
+                </div>
+              </div>
+              <div className="flex gap-3 border-t border-line p-5">
+                <button type="button" className="btn btn-outline flex-1" disabled={!activeCount} onClick={() => set({ year: '', storyline: '', status: 'all' })}>
+                  Reset
+                </button>
+                <button type="button" className="btn btn-gold flex-1" onClick={() => setPanelOpen(false)}>
+                  {showSkeleton ? 'Show results' : `Show ${state.total.toLocaleString('en-IN')}`}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
 
       <div className="flex items-center justify-between py-6">
         <p className="meta" aria-live="polite">

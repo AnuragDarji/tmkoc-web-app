@@ -34,12 +34,23 @@ jobs:
       YOUTUBE_DAILY_QUOTA_BUDGET: ${{ vars.YOUTUBE_DAILY_QUOTA_BUDGET || '8000' }}
       MONGODB_URI: ${{ secrets.MONGODB_URI }}
       MONGODB_DB: ${{ vars.MONGODB_DB || 'tmkoc' }}
+      REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+      REVALIDATE_URL: ${{ vars.REVALIDATE_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Check required secrets and variables
+        run: |
+          missing=""
+          [ -z "$YOUTUBE_API_KEY" ] && missing="$missing YOUTUBE_API_KEY (secret)"
+          [ -z "$YOUTUBE_CHANNEL_IDS$YOUTUBE_PLAYLIST_IDS" ] && missing="$missing YOUTUBE_CHANNEL_IDS or YOUTUBE_PLAYLIST_IDS (variable)"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing in Settings > Secrets and variables > Actions:$missing"
+            exit 1
+          fi
       - run: npm ci
       - name: Sync
         run: |
@@ -54,6 +65,14 @@ jobs:
         run: |
           git config user.name "youtube-sync-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/episodes.json data/storylines.json data/youtube-sync.json
-          git diff --cached --quiet || git commit -m "chore(data): YouTube sync $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+          # Nothing to commit if the sync was skipped before writing any data.
+          [ -d data ] || { echo "No data directory - nothing to commit."; exit 0; }
+          git add -A data
+          if git diff --cached --quiet; then
+            echo "No dataset changes."
+            exit 0
+          fi
+          git commit -m "chore(data): YouTube sync $(date -u +%Y-%m-%dT%H:%MZ)"
+          # Another push may have landed while the sync was running.
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
