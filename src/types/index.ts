@@ -77,6 +77,9 @@ export interface EpisodeQuery {
   year?: number
   storyline?: string
   character?: string
+  /** Inclusive episode-number range, e.g. from 4801 to 4900. */
+  from?: number
+  to?: number
   sort?: SortKey
   page?: number
   limit?: number

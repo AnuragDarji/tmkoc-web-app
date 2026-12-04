@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileStore, runSync, type SyncOptions } from '../scripts/lib/sync-core'
 import { fakeYouTube, tmpDataDir, vid, type FakeVideo } from './helpers'
+import { DEFAULT_EPISODE_NUMBER_REGEX } from '../src/lib/youtube/normalize'
 
 const CH = 'UCprimary000000000000000'
 const ALT = 'UCsecondary0000000000000'
@@ -167,4 +168,88 @@ test('refresh-stale re-fetches old metadata and unpublishes deleted videos', asy
   assert.deepEqual(r.unpublished, [2])
   assert.equal(yt.calls.length, 1, 'one batched videos.list call')
   assert.equal(store.readEpisodes().find((e) => e.episodeNumber === 2)?.isPublished, false)
+})
+
+test('page cap: position is saved and the next run continues where it stopped (no endless restart)', async () => {
+  const dir = tmpDataDir()
+  const store = fileStore(dir)
+  const yt = fakeYouTube({ [CH]: catalog(500), [ALT]: [] })
+  const o = (now: string) => opts(yt.transport, { maxPagesPerRun: 4, now: () => new Date(now) })
+
+  const r1 = await runSync(store, o('2025-08-01T00:00:00Z'))
+  assert.equal(r1.added.length, 200, 'first run reads 4 pages × 50')
+  assert.ok(r1.channels[0].truncated)
+  assert.equal(store.readState().resume?.[`UU_${CH}`], '200')
+
+  const r2 = await runSync(store, o('2025-08-01T12:00:00Z'))
+  assert.ok(r2.channels[0].resumedFromSavedPosition)
+  assert.equal(r2.added.length, 200, 'second run continues with older uploads')
+  assert.equal(r2.channels[0].pagesRead, 5, '1 head page (stops at known uploads) + 4 backfill pages')
+
+  const r3 = await runSync(store, o('2025-08-02T00:00:00Z'))
+  assert.equal(r3.added.length, 100)
+  assert.ok(r3.channels[0].completedFullWalk)
+  assert.equal(store.readState().resume?.[`UU_${CH}`], undefined, 'resume cleared once the walk completes')
+  assert.ok(store.readState().channels[CH].lastFullSyncAt)
+  assert.equal(store.readEpisodes().length, 500)
+})
+
+test('quota error mid-run keeps the old resume position (nothing is skipped)', async () => {
+  const dir = tmpDataDir()
+  const store = fileStore(dir)
+  const quotaErr = { status: 403, body: { error: { message: 'quota', errors: [{ reason: 'quotaExceeded' }] } } }
+  const yt = fakeYouTube({ [CH]: catalog(300), [ALT]: [] }, { failWith: (url) => (url.includes('/videos?') ? quotaErr : null) })
+  const r = await runSync(store, opts(yt.transport, { maxPagesPerRun: 2 }))
+  assert.equal(r.status, 'failed')
+  assert.equal(store.readState().resume?.[`UU_${CH}`], undefined)
+})
+
+test('non-episode titles are rejected from playlist data without spending videos.list quota', async () => {
+  const dir = tmpDataDir()
+  const store = fileStore(dir)
+  const noise: FakeVideo[] = Array.from({ length: 120 }, (_, i) => ({
+    id: `noise${String(i).padStart(6, '0')}`,
+    title: i % 2 ? `Wagle Ki Duniya | Ep ${i + 1}` : `Best of Jethalal | Taarak Mehta Ka Ooltah Chashmah`,
+    publishedAt: new Date(Date.UTC(2023, 0, 1) + i * 3600000).toISOString(),
+  }))
+  const yt = fakeYouTube({ [CH]: [...catalog(10), ...noise], [ALT]: [] })
+  const report = await runSync(store, opts(yt.transport))
+  assert.equal(report.added.length, 10)
+  assert.equal(report.unmatched.length, 120)
+  const videoCalls = yt.calls.filter((u) => u.includes('/videos?'))
+  assert.equal(videoCalls.length, 1, 'only the 10 real episodes were fetched')
+  assert.equal(new URL(videoCalls[0]).searchParams.get('id')!.split(',').length, 10)
+})
+
+test('curated playlists: walked in full and exempt from the show-name filter', async () => {
+  const dir = tmpDataDir()
+  const store = fileStore(dir)
+  const PL = 'PLfullEpisodes000000000000000000'
+  const old: FakeVideo[] = Array.from({ length: 60 }, (_, i) => ({
+    id: `old${String(i + 1000).padStart(8, '0')}`,
+    title: `Society Meeting | Ep - ${1000 + i}`, // no show name, dash before the number
+    publishedAt: new Date(Date.UTC(2013, 0, 1) + i * 86400000).toISOString(),
+  }))
+  const yt = fakeYouTube({ [CH]: catalog(5), [ALT]: [], [PL]: old })
+  const base = opts(yt.transport, { playlistIds: [PL] })
+  const report = await runSync(store, {
+    ...base,
+    normalize: { ...base.normalize, episodeNumberRegex: new RegExp(DEFAULT_EPISODE_NUMBER_REGEX, 'iu') },
+  })
+  assert.equal(report.status, 'success')
+  assert.equal(report.added.length, 65)
+  assert.ok(store.readState().playlists?.[PL]?.lastFullSyncAt)
+  assert.ok(store.readEpisodes().some((e) => e.episodeNumber === 1059))
+})
+
+test('head pass cannot use up the backfill budget', async () => {
+  const dir = tmpDataDir()
+  const store = fileStore(dir)
+  // Uploads dated after "now": the head pass never meets the date cutoff and reads its full budget.
+  const yt = fakeYouTube({ [CH]: catalog(500), [ALT]: [] })
+  const o = (now: string) => opts(yt.transport, { maxPagesPerRun: 4, now: () => new Date(now) })
+  await runSync(store, o('2024-08-01T00:00:00Z'))
+  const r2 = await runSync(store, o('2024-08-01T12:00:00Z'))
+  assert.ok(r2.channels[0].resumedFromSavedPosition)
+  assert.equal(r2.added.length, 200)
 })

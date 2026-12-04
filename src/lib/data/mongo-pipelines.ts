@@ -34,6 +34,9 @@ export function buildEpisodeListPipeline(query: EpisodeQuery & { page: number; l
   if (query.year) {
     and.push({ releaseDate: { $gte: new Date(`${query.year}-01-01T00:00:00Z`), $lt: new Date(`${query.year + 1}-01-01T00:00:00Z`) } })
   }
+  if (query.from || query.to) {
+    and.push({ episodeNumber: { ...(query.from ? { $gte: query.from } : {}), ...(query.to ? { $lte: query.to } : {}) } })
+  }
   if (query.storyline) and.push({ storylineId: query.storyline })
   if (query.character) and.push({ $or: [{ characterIds: query.character }, { episodeNumber: { $in: characterRelated } }] })
   const watched = query.watched ?? []

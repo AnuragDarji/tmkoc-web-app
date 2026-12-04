@@ -12,6 +12,7 @@ import { loadEnv, parseArgs } from './lib/env'
 import { fileStore, runSync, type SyncReport } from './lib/sync-core'
 import { DATA_DIR } from './lib/dataset'
 import { QuotaTracker } from '../src/lib/youtube/quota'
+import { DEFAULT_EPISODE_NUMBER_REGEX, DEFAULT_TITLE_FILTER } from '../src/lib/youtube/normalize'
 
 loadEnv()
 const { flags } = parseArgs()
@@ -32,6 +33,8 @@ function status() {
   console.log('\n  Recent runs')
   for (const r of state.runs.slice(-10))
     console.log(`     ${r.at}  ${r.status.padEnd(8)} ${r.mode.padEnd(13)} +${r.added} ~${r.updated} =${r.unchanged} ?${r.unmatched}  ${r.unitsUsed}u  ${r.message ?? ''}`)
+  const pending = Object.keys(state.resume ?? {})
+  if (pending.length) console.log(`\n  Backfill in progress (continues next run): ${pending.join(', ')}`)
   console.log(`\n  Detailed reports: ${path.join(DATA_DIR, 'sync-reports')}\n`)
 }
 
@@ -71,31 +74,32 @@ async function syncDatabase(report: SyncReport) {
 async function main() {
   if (flags.status) return status()
   const apiKey = process.env.YOUTUBE_API_KEY ?? ''
-  const channelIds = (process.env.YOUTUBE_CHANNEL_IDS ?? '').split(',').map((s) => s.trim()).filter(Boolean)
-  if (!apiKey || !channelIds.length) {
-    console.error('✗ Set YOUTUBE_API_KEY and YOUTUBE_CHANNEL_IDS in .env.local (see README → YouTube API setup).')
+  const list = (v?: string) => (v ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+  const channelIds = list(process.env.YOUTUBE_CHANNEL_IDS)
+  const playlistIds = list(process.env.YOUTUBE_PLAYLIST_IDS)
+  if (!apiKey || (!channelIds.length && !playlistIds.length)) {
+    console.error('✗ Set YOUTUBE_API_KEY and YOUTUBE_CHANNEL_IDS (and/or YOUTUBE_PLAYLIST_IDS) in .env.local (see README → YouTube API setup).')
     process.exit(1)
   }
-  const filter = process.env.YOUTUBE_TITLE_FILTER?.trim()
+  // Unset → sensible default; set to an empty value ("YOUTUBE_TITLE_FILTER=") → no filter.
+  const filter = (process.env.YOUTUBE_TITLE_FILTER ?? DEFAULT_TITLE_FILTER).trim()
   const mode = flags['refresh-stale'] ? 'refresh-stale' : flags.full ? 'full' : 'auto'
   console.log(`\n  ▸ YouTube sync (${mode}${flags['dry-run'] ? ', dry run' : ''})`)
 
   const report = await runSync(store, {
     apiKey,
     channelIds,
+    playlistIds,
     mode,
     force: Boolean(flags.force) || mode !== 'auto',
     dryRun: Boolean(flags['dry-run']),
     normalize: {
-      titleFilter: filter ? new RegExp(filter, 'i') : null,
-      episodeNumberRegex: new RegExp(
-        process.env.YOUTUBE_EPISODE_NUMBER_REGEX || String.raw`(?:full\s+)?ep(?:isode)?\.?\s*(?:no\.?\s*)?#?\s*(\d{1,5})`,
-        'i',
-      ),
+      titleFilter: filter ? new RegExp(filter, 'iu') : null,
+      episodeNumberRegex: new RegExp(process.env.YOUTUBE_EPISODE_NUMBER_REGEX || DEFAULT_EPISODE_NUMBER_REGEX, 'iu'),
       minFullEpisodeSeconds: Number(process.env.YOUTUBE_MIN_FULL_EPISODE_SECONDS) || 900,
     },
     quotaBudget: Number(process.env.YOUTUBE_DAILY_QUOTA_BUDGET) || 8000,
-    maxPagesPerRun: Number(process.env.YOUTUBE_MAX_PAGES_PER_RUN) || 200,
+    maxPagesPerRun: Number(process.env.YOUTUBE_MAX_PAGES_PER_RUN) || 400,
     intervalHours: Number(process.env.YOUTUBE_SYNC_INTERVAL_HOURS) || 6,
     refreshDays: Number(process.env.YOUTUBE_METADATA_REFRESH_DAYS) || 30,
     cacheDir: path.join(DATA_DIR, '.cache', 'youtube'),

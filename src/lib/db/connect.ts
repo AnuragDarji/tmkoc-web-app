@@ -12,6 +12,7 @@
  *
  * No 'server-only' import so CLI scripts can share it; it refuses to run in a browser.
  */
+import dns from 'node:dns'
 import mongoose, { type ConnectOptions } from 'mongoose'
 
 if (typeof window !== 'undefined') throw new Error('connectDB must never run in the browser')
@@ -127,6 +128,33 @@ async function attachVercelPool() {
   }
 }
 
+/**
+ * `mongodb+srv://` URIs need a DNS SRV lookup. Some routers, ISPs and Windows setups refuse SRV
+ * queries from Node ("querySrv ECONNREFUSED" / "ETIMEOUT"), even though browsing works. When
+ * that happens we switch Node's resolver to public DNS once and retry.
+ * Override with MONGODB_DNS_SERVERS=8.8.8.8,1.1.1.1 — or MONGODB_DNS_SERVERS=off to disable.
+ */
+const SRV_LOOKUP_FAILED = /querySrv|queryTxt|_mongodb\._tcp/i
+let publicDnsApplied = false
+
+function switchToPublicDns(): boolean {
+  const setting = (process.env.MONGODB_DNS_SERVERS ?? '').trim()
+  if (publicDnsApplied || setting.toLowerCase() === 'off') return false
+  const servers = setting ? setting.split(',').map((s) => s.trim()).filter(Boolean) : ['1.1.1.1', '8.8.8.8', '1.0.0.1', '8.8.4.4']
+  try {
+    dns.setServers(servers)
+    publicDnsApplied = true
+    log('warn', `SRV lookup failed with system DNS; retrying with ${servers.join(', ')}`)
+    return true
+  } catch (err) {
+    log('error', `could not switch DNS servers: ${(err as Error).message}`)
+    return false
+  }
+}
+
+// Apply up front when configured explicitly, so the first attempt already uses it.
+if (process.env.MONGODB_DNS_SERVERS && process.env.MONGODB_DNS_SERVERS.trim().toLowerCase() !== 'off') switchToPublicDns()
+
 /** Returns the shared Mongoose instance, connecting at most once per instance at a time. */
 export async function connectDB(): Promise<typeof mongoose> {
   const uri = process.env.MONGODB_URI
@@ -156,6 +184,13 @@ export async function connectDB(): Promise<typeof mongoose> {
     mongoose.set('strictQuery', true)
     cached.promise = mongoose
       .connect(uri, connectionOptions())
+      .catch((err: Error) => {
+        // SRV lookup refused by the local DNS → retry once through public DNS.
+        if (uri.startsWith('mongodb+srv://') && SRV_LOOKUP_FAILED.test(err?.message ?? '') && switchToPublicDns()) {
+          return mongoose.connect(uri, connectionOptions())
+        }
+        throw err
+      })
       .then(async (m) => {
         cached.connectedAt = Date.now()
         cached.failures = 0

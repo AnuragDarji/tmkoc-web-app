@@ -47,6 +47,8 @@ export function filterEpisodes(
         if (ep.episodeNumber !== num && !matchesText(ep, query.q)) return false
       } else if (!matchesText(ep, query.q)) return false
     }
+    if (query.from && ep.episodeNumber < query.from) return false
+    if (query.to && ep.episodeNumber > query.to) return false
     if (query.year && !ep.releaseDate.startsWith(String(query.year))) return false
     if (query.storyline && ep.storylineId !== query.storyline) return false
     if (query.character) {

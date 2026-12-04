@@ -100,3 +100,10 @@ test('public website code never imports the YouTube Data API client', () => {
   }
   assert.deepEqual(offenders, [])
 })
+
+test('episode-number range filter (from / to are inclusive)', () => {
+  const inRange = filterEpisodes(eps, { from: 11, to: 20 })
+  assert.ok(inRange.length > 0)
+  assert.ok(inRange.every((e) => e.episodeNumber >= 11 && e.episodeNumber <= 20))
+  assert.equal(filterEpisodes(eps, { from: 100000 }).length, 0)
+})

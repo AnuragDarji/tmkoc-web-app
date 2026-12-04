@@ -28,7 +28,9 @@ jobs:
     env:
       YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       YOUTUBE_CHANNEL_IDS: ${{ vars.YOUTUBE_CHANNEL_IDS }}
-      YOUTUBE_TITLE_FILTER: ${{ vars.YOUTUBE_TITLE_FILTER }}
+      YOUTUBE_PLAYLIST_IDS: ${{ vars.YOUTUBE_PLAYLIST_IDS }}
+      YOUTUBE_TITLE_FILTER: ${{ vars.YOUTUBE_TITLE_FILTER || 'taarak|tarak|tmkoc|ooltah|ulta chashm|chashmah|chasmah|तारक' }}
+      YOUTUBE_MAX_PAGES_PER_RUN: ${{ vars.YOUTUBE_MAX_PAGES_PER_RUN || '400' }}
       YOUTUBE_DAILY_QUOTA_BUDGET: ${{ vars.YOUTUBE_DAILY_QUOTA_BUDGET || '8000' }}
       MONGODB_URI: ${{ secrets.MONGODB_URI }}
       MONGODB_DB: ${{ vars.MONGODB_DB || 'tmkoc' }}

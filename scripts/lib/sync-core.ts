@@ -12,12 +12,20 @@ import path from 'node:path'
 import type { Character, Episode, Storyline } from '../../src/types'
 import { YouTubeClient, YouTubeApiError, type Transport } from '../../src/lib/youtube/client'
 import { QuotaExceededError, QuotaTracker, type QuotaLedger } from '../../src/lib/youtube/quota'
-import { displayTitle, normalizeVideo, type NormalizedVideo, type NormalizeOptions } from '../../src/lib/youtube/normalize'
+import { displayTitle, normalizeVideo, prefilterTitle, type NormalizedVideo, type NormalizeOptions } from '../../src/lib/youtube/normalize'
 import { autoLinkCharacters } from './dataset'
 
 export interface SyncState {
   version: 1
   channels: Record<string, { uploadsPlaylistId: string; lastFullSyncAt?: string | null }>
+  /** Extra playlists (YOUTUBE_PLAYLIST_IDS), e.g. official "Full Episodes" playlists. */
+  playlists?: Record<string, { lastFullSyncAt?: string | null }>
+  /**
+   * Where an unfinished deep walk stopped, keyed by playlist ID (uploads or extra playlist).
+   * The next run continues from here instead of starting over, so the page cap
+   * can never block older episodes forever.
+   */
+  resume?: Record<string, string>
   lastSuccessAt: string | null
   lastAttemptAt: string | null
   lastError: { at: string; kind: string; message: string } | null
@@ -94,6 +102,8 @@ export function fileStore(dataDir: string): SyncStore {
 export interface SyncOptions {
   apiKey: string
   channelIds: string[]
+  /** Curated playlists walked in full every run. Their titles skip the show-name filter. */
+  playlistIds?: string[]
   normalize: NormalizeOptions
   quotaBudget: number
   maxPagesPerRun: number
@@ -116,7 +126,17 @@ export interface SyncReport {
   mode: string
   status: SyncRunSummary['status']
   message: string
-  channels: { channelId: string; pagesRead: number; itemsSeen: number; stoppedAtKnown: boolean; truncated: boolean }[]
+  channels: {
+    channelId: string
+    source?: 'channel' | 'playlist'
+    playlistId?: string
+    pagesRead: number
+    itemsSeen: number
+    stoppedAtKnown: boolean
+    truncated: boolean
+    resumedFromSavedPosition?: boolean
+    completedFullWalk?: boolean
+  }[]
   added: number[]
   updated: number[]
   unchanged: number[]
@@ -213,7 +233,7 @@ export async function runSync(store: SyncStore, opts: SyncOptions): Promise<Sync
   if (quota.isExhausted) {
     return finish('skipped', 'Quota was exhausted earlier today (Pacific time). Next attempt after the daily reset.', false)
   }
-  if (!opts.channelIds.length) throw new Error('No YOUTUBE_CHANNEL_IDS configured.')
+  if (!opts.channelIds.length && !opts.playlistIds?.length) throw new Error('No YOUTUBE_CHANNEL_IDS or YOUTUBE_PLAYLIST_IDS configured.')
 
   state.lastAttemptAt = startedAt
   const client = new YouTubeClient({
@@ -279,64 +299,140 @@ export async function runSync(store: SyncStore, opts: SyncOptions): Promise<Sync
     const known = videoIndex()
     const map = byNumber()
     const toFetch = new Set<string>()
+    /** Videos found through a curated playlist: the show-name filter is skipped for them. */
+    const trusted = new Set<string>()
+    const rejected = new Set<string>()
     const incremental = opts.mode === 'auto' && Boolean(state.lastSuccessAt) && !episodes.every((e) => e.source === 'demo')
     const cutoff = state.lastSuccessAt ? new Date(state.lastSuccessAt).getTime() - 2 * 24 * HOUR : 0
+    state.resume ??= {}
+    state.playlists ??= {}
+    // New resume positions are only saved once every video found on the walked pages has been
+    // fetched and merged, so a mid-run quota error never skips past unprocessed pages.
+    const pendingResume = new Map<string, string | null>()
+    const pendingFullAt: (() => void)[] = []
 
+    type Source = { kind: 'channel' | 'playlist'; id: string; playlistId: string; doneFull: boolean }
+    const sources: Source[] = []
     for (const channelId of opts.channelIds) {
       let uploads = state.channels[channelId]?.uploadsPlaylistId
       if (!uploads) {
         uploads = await client.getUploadsPlaylistId(channelId)
         state.channels[channelId] = { uploadsPlaylistId: uploads, lastFullSyncAt: null }
       }
-      const ch = { channelId, pagesRead: 0, itemsSeen: 0, stoppedAtKnown: false, truncated: false }
-      report.channels.push(ch)
-      let pageToken: string | undefined
-      do {
-        const page = await client.listPlaylistPage(uploads, pageToken)
-        ch.pagesRead++
-        let reachedKnown = false
-        for (const item of page.items ?? []) {
-          const vid = item.contentDetails?.videoId ?? item.snippet?.resourceId?.videoId
-          if (!vid) continue
-          ch.itemsSeen++
-          const publishedAt = new Date(item.contentDetails?.videoPublishedAt ?? item.snippet?.publishedAt ?? 0).getTime()
-          const epNum = known.get(vid)
-          if (epNum === undefined) {
-            toFetch.add(vid)
-            continue
-          }
-          const ep = map.get(epNum)
-          // Title changed on YouTube → refetch just this video to update metadata.
-          if (ep && ep.source === 'youtube' && ep.primaryVideoId === vid && item.snippet?.title && displayTitle(item.snippet.title) !== ep.title) {
-            toFetch.add(vid)
-          } else {
-            report.duplicatesSkipped.push(vid)
-          }
-          if (incremental && publishedAt && publishedAt < cutoff) reachedKnown = true
-        }
-        pageToken = page.nextPageToken
-        if (reachedKnown) {
-          ch.stoppedAtKnown = true
-          break
-        }
-        if (ch.pagesRead >= opts.maxPagesPerRun && pageToken) {
-          ch.truncated = true
-          log(`  ⚠ ${channelId}: page cap (${opts.maxPagesPerRun}) reached; remaining pages continue next run.`)
-          break
-        }
-      } while (pageToken)
-      if (!incremental && !ch.truncated) state.channels[channelId].lastFullSyncAt = now().toISOString()
-      log(`  • ${channelId}: ${ch.pagesRead} page(s), ${ch.itemsSeen} items, ${toFetch.size} to fetch`)
+      sources.push({ kind: 'channel', id: channelId, playlistId: uploads, doneFull: Boolean(state.channels[channelId].lastFullSyncAt) })
+    }
+    for (const playlistId of opts.playlistIds ?? []) {
+      state.playlists[playlistId] ??= { lastFullSyncAt: null }
+      sources.push({ kind: 'playlist', id: playlistId, playlistId, doneFull: Boolean(state.playlists[playlistId].lastFullSyncAt) })
     }
 
-    if (!toFetch.size) return
+    for (const src of sources) {
+      const ch = {
+        channelId: src.id,
+        source: src.kind,
+        playlistId: src.playlistId,
+        pagesRead: 0,
+        itemsSeen: 0,
+        stoppedAtKnown: false,
+        truncated: false,
+        resumedFromSavedPosition: false,
+        completedFullWalk: false,
+      }
+      report.channels.push(ch)
+      const saved = state.resume[src.playlistId]
+
+      /**
+       * Reads pages from `startToken`; returns the token where it stopped (null = reached the end).
+       * Each pass has its own page budget, so the head pass can never starve the backfill.
+       */
+      const walk = async (startToken: string | undefined, stopAtKnown: boolean): Promise<string | null> => {
+        let pageToken = startToken
+        let pages = 0
+        do {
+          if (pages >= opts.maxPagesPerRun) {
+            if (!stopAtKnown) ch.truncated = true
+            return pageToken ?? null
+          }
+          pages++
+          const page = await client.listPlaylistPage(src.playlistId, pageToken)
+          ch.pagesRead++
+          let reachedKnown = false
+          for (const item of page.items ?? []) {
+            const vid = item.contentDetails?.videoId ?? item.snippet?.resourceId?.videoId
+            if (!vid) continue
+            ch.itemsSeen++
+            const publishedAt = new Date(item.contentDetails?.videoPublishedAt ?? item.snippet?.publishedAt ?? 0).getTime()
+            const epNum = known.get(vid)
+            if (epNum === undefined) {
+              if (rejected.has(vid) || toFetch.has(vid)) {
+                if (src.kind === 'playlist') trusted.add(vid)
+                continue
+              }
+              // Skip obvious non-episodes (clips, promos, other shows) without spending videos.list quota.
+              const title = item.snippet?.title
+              if (title) {
+                const reason = prefilterTitle(title, src.kind === 'playlist' ? { ...opts.normalize, titleFilter: null } : opts.normalize)
+                if (reason) {
+                  rejected.add(vid)
+                  report.unmatched.push({ videoId: vid, title, reason })
+                  continue
+                }
+              }
+              toFetch.add(vid)
+              if (src.kind === 'playlist') trusted.add(vid)
+              continue
+            }
+            const ep = map.get(epNum)
+            // Title changed on YouTube → refetch just this video to update metadata.
+            if (ep && ep.source === 'youtube' && ep.primaryVideoId === vid && item.snippet?.title && displayTitle(item.snippet.title) !== ep.title) {
+              toFetch.add(vid)
+            } else {
+              report.duplicatesSkipped.push(vid)
+            }
+            if (stopAtKnown && publishedAt && publishedAt < cutoff) reachedKnown = true
+          }
+          pageToken = page.nextPageToken
+          if (reachedKnown) {
+            ch.stoppedAtKnown = true
+            return null
+          }
+        } while (pageToken)
+        return null
+      }
+
+      // 1. Head pass: newest uploads only (channels sorted newest-first, already walked once).
+      const headPass = src.kind === 'channel' && Boolean(state.lastSuccessAt) && opts.mode !== 'full' && (src.doneFull || Boolean(saved))
+      if (headPass) await walk(undefined, true)
+
+      // 2. Deep pass: full walk, continuing from the saved position when there is one.
+      const deepPass = src.kind === 'playlist' || opts.mode === 'full' || !src.doneFull || !incremental
+      if (deepPass) {
+        ch.resumedFromSavedPosition = Boolean(saved)
+        const stoppedAt = await walk(saved, false)
+        pendingResume.set(src.playlistId, stoppedAt)
+        if (stoppedAt) {
+          log(`  ⚠ ${src.id}: page cap (${opts.maxPagesPerRun}) reached; the next run continues from here.`)
+        } else {
+          ch.completedFullWalk = true
+          const at = now().toISOString()
+          pendingFullAt.push(() => {
+            if (src.kind === 'channel') state.channels[src.id].lastFullSyncAt = at
+            else state.playlists![src.id].lastFullSyncAt = at
+          })
+        }
+      }
+      log(
+        `  • ${src.kind} ${src.id}: ${ch.pagesRead} page(s)${ch.resumedFromSavedPosition ? ' (resumed)' : ''}, ${ch.itemsSeen} items, ${toFetch.size} to fetch`,
+      )
+    }
+
     // Fetch + merge in batches of 50 so partial progress survives a mid-run quota error.
     const ids = [...toFetch]
     for (let i = 0; i < ids.length; i += 50) {
       const videos = await client.getVideos(ids.slice(i, i + 50))
       const accepted: NormalizedVideo[] = []
       for (const v of videos) {
-        const n = normalizeVideo(v, opts.normalize)
+        const n = normalizeVideo(v, trusted.has(v.id) ? { ...opts.normalize, titleFilter: null } : opts.normalize)
         if (n.rejected) report.unmatched.push({ videoId: n.videoId, title: n.title, reason: n.rejected })
         else accepted.push(n)
       }
@@ -350,6 +446,13 @@ export async function runSync(store: SyncStore, opts: SyncOptions): Promise<Sync
       }
       mergeVideos(accepted)
     }
+
+    // Everything found was processed: now it is safe to move the saved positions forward.
+    for (const [playlistId, token] of pendingResume) {
+      if (token) state.resume[playlistId] = token
+      else delete state.resume[playlistId]
+    }
+    for (const mark of pendingFullAt) mark()
   }
 
   function channelRank(channelId: string) {

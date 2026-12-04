@@ -1,16 +1,19 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Search, Shuffle, SlidersHorizontal, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Search, Shuffle, SlidersHorizontal, X } from 'lucide-react'
 import type { EpisodeCard as Card, Paginated, SortKey, WatchedFilter } from '@/types'
 import { EpisodeGrid } from './episode-grid'
 import { GridSkeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@/components/ui/empty-state'
 import { useHistory, useHydrated } from '@/hooks/use-local'
+import { buildRanges, parseRange } from '@/lib/episode-range'
 
 export interface Filters {
   q: string
   year: string
   storyline: string
+  /** Episode-number range "4801-4900", or '' for all. */
+  range: string
   status: WatchedFilter
   sort: SortKey
   seed: number
@@ -26,12 +29,49 @@ const SORTS: { value: SortKey; label: string }[] = [
 ]
 
 const LIMIT = 24
+/** Horizontally scrolling strip of episode-number range chips. */
+function RangeStrip({ value, lastEpisode, onChange }: { value: string; lastEpisode: number; onChange: (v: string) => void }) {
+  const ranges = useMemo(() => buildRanges(lastEpisode), [lastEpisode])
+  const track = useRef<HTMLDivElement>(null)
+  // Keep the selected chip in view (e.g. after loading /episodes?range=1201-1300).
+  useEffect(() => {
+    const el = track.current?.querySelector<HTMLElement>('[aria-checked="true"]')
+    el?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [value])
+  const scroll = (dir: 1 | -1) => track.current?.scrollBy({ left: dir * track.current.clientWidth * 0.8, behavior: 'smooth' })
+  const chip = (active: boolean) =>
+    `shrink-0 min-h-9 border px-4 text-[0.65rem] uppercase tabular-nums tracking-(--tracking-tight-label) transition-colors ${
+      active ? 'border-gold bg-gold text-noir' : 'border-line text-stone hover:border-gold hover:text-ivory'
+    }`
+  if (lastEpisode < 1) return null
+  return (
+    <div className="mt-4 flex items-center gap-2">
+      <button type="button" className="btn-icon hidden size-9 shrink-0 sm:inline-flex" aria-label="Scroll episode ranges left" onClick={() => scroll(-1)}>
+        <ChevronLeft className="size-4" strokeWidth={1.25} />
+      </button>
+      <div ref={track} className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto scroll-smooth" role="radiogroup" aria-label="Episode number range">
+        <button type="button" role="radio" aria-checked={!value} onClick={() => onChange('')} className={chip(!value)}>
+          All
+        </button>
+        {ranges.map((r) => (
+          <button key={r.value} type="button" role="radio" aria-checked={value === r.value} onClick={() => onChange(r.value)} className={chip(value === r.value)}>
+            {r.label}
+          </button>
+        ))}
+      </div>
+      <button type="button" className="btn-icon hidden size-9 shrink-0 sm:inline-flex" aria-label="Scroll episode ranges right" onClick={() => scroll(1)}>
+        <ChevronRight className="size-4" strokeWidth={1.25} />
+      </button>
+    </div>
+  )
+}
 
 function toUrl(f: Filters) {
   const p = new URLSearchParams()
   if (f.q) p.set('q', f.q)
   if (f.year) p.set('year', f.year)
   if (f.storyline) p.set('storyline', f.storyline)
+  if (f.range) p.set('range', f.range)
   if (f.status !== 'all') p.set('status', f.status)
   if (f.sort !== 'newest') p.set('sort', f.sort)
   if (f.sort === 'shuffle') p.set('seed', String(f.seed))
@@ -44,15 +84,40 @@ export function Discovery({
   initialPage,
   years,
   storylines,
+  lastEpisode,
 }: {
   initialFilters: Filters
   initialPage: Paginated<Card> | null
   years: number[]
+  /** Latest episode number; looked up automatically when not passed. */
+  lastEpisode?: number
   storylines: { slug: string; title: string }[]
 }) {
   const [filters, setFilters] = useState<Filters>(initialFilters)
   const [qInput, setQInput] = useState(initialFilters.q)
   const [panelOpen, setPanelOpen] = useState(false)
+  // Latest episode number for the range chips. When the page does not pass `lastEpisode`,
+  // ask the API for the newest episode so the chips (4801–4900, 4701–4800 …) still appear.
+  const [fetchedLatest, setFetchedLatest] = useState(0)
+  const hasProp = Boolean(lastEpisode && lastEpisode > 0)
+  useEffect(() => {
+    if (hasProp) return
+    const ctrl = new AbortController()
+    fetch('/api/episodes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sort: 'newest', page: 1, limit: 1 }),
+      signal: ctrl.signal,
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { items?: { episodeNumber?: number }[] } | null) => {
+        const n = d?.items?.[0]?.episodeNumber
+        if (n && n > 0) setFetchedLatest(n)
+      })
+      .catch(() => {})
+    return () => ctrl.abort()
+  }, [hasProp])
+  const latest = hasProp ? (lastEpisode as number) : fetchedLatest
   const history = useHistory()
   const hydrated = useHydrated()
 
@@ -72,8 +137,11 @@ export function Discovery({
 
   const fetchPage = useCallback(
     async (page: number, key: string, signal?: AbortSignal) => {
+      const range = parseRange(filters.range)
       const body = {
         q: filters.q || undefined,
+        from: range?.from,
+        to: range?.to,
         year: filters.year ? Number(filters.year) : undefined,
         storyline: filters.storyline || undefined,
         sort: filters.sort,
@@ -212,20 +280,22 @@ export function Discovery({
             </div>
           </div>
         )}
+        <RangeStrip value={filters.range} lastEpisode={latest} onChange={(range) => set({ range })} />
       </div>
 
       <div className="flex items-center justify-between py-6">
         <p className="meta" aria-live="polite">
           {showSkeleton ? 'Loading…' : `${state.total.toLocaleString('en-IN')} episode${state.total === 1 ? '' : 's'}`}
+          {filters.range && !showSkeleton && <> · Ep. {filters.range.replace('-', '–')}</>}
           {filters.q && !showSkeleton && <> for “{filters.q}”</>}
         </p>
-        {(activeCount > 0 || filters.q) && (
+        {(activeCount > 0 || filters.q || filters.range) && (
           <button
             type="button"
             className="inline-flex items-center gap-1.5 meta hover:text-gold"
             onClick={() => {
               setQInput('')
-              setFilters({ ...initialFilters, q: '', year: '', storyline: '', status: 'all', sort: filters.sort })
+              setFilters({ ...initialFilters, q: '', year: '', storyline: '', range: '', status: 'all', sort: filters.sort })
             }}
           >
             <X className="size-3" /> Clear filters

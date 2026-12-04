@@ -55,6 +55,8 @@ export const episodeQuerySchema = z.object({
   year: z.coerce.number().int().min(2000).max(2100).optional(),
   storyline: slug.optional(),
   character: slug.optional(),
+  from: z.coerce.number().int().min(1).max(99999).optional(),
+  to: z.coerce.number().int().min(1).max(99999).optional(),
   sort: z.enum(['newest', 'oldest', 'unwatched', 'most-watched', 'longest', 'shuffle']).default('newest'),
   page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(60).default(24),
