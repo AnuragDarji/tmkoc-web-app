@@ -216,7 +216,7 @@ export function Discovery({
   return (
     <div className="page">
       {/* Controls */}
-      <div className="sticky top-20 z-30 -mx-5 border-b border-line bg-noir/90 px-5 py-4 backdrop-blur-md sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
+      <div className="sticky top-16 z-30 -mx-5 border-b border-line bg-noir/90 px-5 py-4 backdrop-blur-md sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
         <div className="flex flex-wrap items-center gap-3">
           <label className="relative min-w-0 flex-1 basis-64">
             <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-gold" strokeWidth={1.25} />

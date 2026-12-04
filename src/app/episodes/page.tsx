@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getStats, listEpisodes, listStorylines } from '@/services/catalog'
 import { PageHeader } from '@/components/ui/section-heading'
 import { Discovery, type Filters } from '@/components/episodes/discovery'
+import { parseRange } from '@/lib/episode-range'
 import type { SortKey, WatchedFilter } from '@/types'
 
 export const metadata: Metadata = {
@@ -21,10 +22,12 @@ export default async function EpisodesPage({ searchParams }: PageProps<'/episode
     q: one(sp.q).slice(0, 120),
     year: /^\d{4}$/.test(one(sp.year)) ? one(sp.year) : '',
     storyline: /^[a-z0-9-]+$/.test(one(sp.storyline)) ? one(sp.storyline) : '',
+    range: parseRange(one(sp.range)) ? one(sp.range) : '',
     status,
     sort,
     seed: Number(one(sp.seed)) || 1,
   }
+  const range = parseRange(filters.range)
   const watchedDependent = status !== 'all' || sort === 'unwatched'
   const [stats, storylines, firstPage] = await Promise.all([
     getStats(),
@@ -35,6 +38,8 @@ export default async function EpisodesPage({ searchParams }: PageProps<'/episode
           q: filters.q || undefined,
           year: filters.year ? Number(filters.year) : undefined,
           storyline: filters.storyline || undefined,
+          from: range?.from,
+          to: range?.to,
           sort,
           seed: filters.seed,
           page: 1,
