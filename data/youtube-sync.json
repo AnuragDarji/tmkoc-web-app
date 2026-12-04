@@ -14,8 +14,8 @@
       "lastFullSyncAt": null
     }
   },
-  "lastSuccessAt": "2026-12-03T19:33:45.126Z",
-  "lastAttemptAt": "2026-12-03T19:33:45.126Z",
+  "lastSuccessAt": "2026-12-04T13:27:52.590Z",
+  "lastAttemptAt": "2026-12-04T13:27:52.590Z",
   "lastError": null,
   "quotaHistory": [
     {
@@ -27,6 +27,11 @@
       "date": "2026-12-03",
       "used": 28,
       "requests": 28
+    },
+    {
+      "date": "2026-12-04",
+      "used": 26,
+      "requests": 26
     }
   ],
   "runs": [
@@ -53,20 +58,32 @@
       "unmatched": 661,
       "unitsUsed": 28,
       "message": "Added 7, updated 4, unchanged 0."
+    },
+    {
+      "at": "2026-12-04T13:27:52.590Z",
+      "mode": "auto",
+      "status": "success",
+      "added": 4,
+      "updated": 0,
+      "unchanged": 0,
+      "duplicatesSkipped": 29,
+      "unmatched": 617,
+      "unitsUsed": 26,
+      "message": "Added 4, updated 0, unchanged 0."
     }
   ],
   "quota": {
-    "date": "2026-12-03",
-    "used": 28,
-    "requests": 28,
+    "date": "2026-12-04",
+    "used": 26,
+    "requests": 26,
     "byOperation": {
       "playlistItems.list": {
-        "requests": 14,
-        "units": 14
+        "requests": 13,
+        "units": 13
       },
       "videos.list": {
-        "requests": 14,
-        "units": 14
+        "requests": 13,
+        "units": 13
       }
     },
     "exhaustedOn": null
