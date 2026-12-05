@@ -526,7 +526,10 @@ export async function runSync(store: SyncStore, opts: SyncOptions): Promise<Sync
         continue
       }
       const currentIsFull = ep.duration >= opts.normalize.minFullEpisodeSeconds
-      if (!ep.primaryVideoId || (v.isFull && v.embeddable && !currentIsFull)) {
+      // Promote a full, embeddable upload when the current primary is a short/clip,
+      // or when the upload is newer than the current primary (latest full episode wins).
+      const isNewerFull = v.isFull && v.embeddable && currentIsFull && v.releaseDate > ep.releaseDate
+      if (!ep.primaryVideoId || (v.isFull && v.embeddable && !currentIsFull) || isNewerFull) {
         if (ep.primaryVideoId) {
           report.primarySwaps.push({ episodeNumber: n, from: ep.primaryVideoId, to: v.videoId })
           ep.alternativeVideoIds = [ep.primaryVideoId, ...ep.alternativeVideoIds].slice(0, 10)
@@ -542,7 +545,8 @@ export async function runSync(store: SyncStore, opts: SyncOptions): Promise<Sync
           syncedAt,
           updatedAt: syncedAt,
         })
-      } else {
+      } else if (v.isFull && v.embeddable) {
+        // Only full, embeddable episodes are kept as fallbacks; clips would play in the player instead of the episode.
         ep.alternativeVideoIds = [...ep.alternativeVideoIds, v.videoId].slice(0, 10)
         ep.updatedAt = syncedAt
         report.alternativesAdded.push({ episodeNumber: n, videoId: v.videoId })
