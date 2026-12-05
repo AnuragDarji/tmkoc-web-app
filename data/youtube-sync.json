@@ -3,19 +3,19 @@
   "channels": {
     "UCnSFZ-olBoLGLRUS_3RI2Aw": {
       "uploadsPlaylistId": "UUnSFZ-olBoLGLRUS_3RI2Aw",
-      "lastFullSyncAt": null
+      "lastFullSyncAt": "2026-12-05T01:02:21.016Z"
     },
     "UC6-F5tO8uklgE9Zy8IvbdFw": {
       "uploadsPlaylistId": "UU6-F5tO8uklgE9Zy8IvbdFw",
-      "lastFullSyncAt": null
+      "lastFullSyncAt": "2026-12-05T01:04:04.340Z"
     },
     "UCw7xjxzbMwgBSmbeYwqYRMg": {
       "uploadsPlaylistId": "UUw7xjxzbMwgBSmbeYwqYRMg",
-      "lastFullSyncAt": null
+      "lastFullSyncAt": "2026-12-05T01:06:02.935Z"
     }
   },
-  "lastSuccessAt": "2026-12-03T19:33:45.126Z",
-  "lastAttemptAt": "2026-12-03T19:33:45.126Z",
+  "lastSuccessAt": "2026-12-05T01:00:09.992Z",
+  "lastAttemptAt": "2026-12-05T01:00:09.992Z",
   "lastError": null,
   "quotaHistory": [
     {
@@ -27,6 +27,11 @@
       "date": "2026-12-03",
       "used": 28,
       "requests": 28
+    },
+    {
+      "date": "2026-12-04",
+      "used": 1317,
+      "requests": 1317
     }
   ],
   "runs": [
@@ -53,22 +58,40 @@
       "unmatched": 661,
       "unitsUsed": 28,
       "message": "Added 7, updated 4, unchanged 0."
+    },
+    {
+      "at": "2026-12-05T01:00:09.992Z",
+      "mode": "auto",
+      "status": "success",
+      "added": 2094,
+      "updated": 1949,
+      "unchanged": 0,
+      "duplicatesSkipped": 1167,
+      "unmatched": 56577,
+      "unitsUsed": 1317,
+      "message": "Added 2094, updated 1949, unchanged 0."
     }
   ],
   "quota": {
-    "date": "2026-12-03",
-    "used": 28,
-    "requests": 28,
+    "date": "2026-12-04",
+    "used": 1317,
+    "requests": 1317,
     "byOperation": {
       "playlistItems.list": {
-        "requests": 14,
-        "units": 14
+        "requests": 1236,
+        "units": 1236
       },
       "videos.list": {
-        "requests": 14,
-        "units": 14
+        "requests": 81,
+        "units": 81
       }
     },
     "exhaustedOn": null
+  },
+  "resume": {},
+  "playlists": {
+    "PLu-aQw7p1PR-NLR0NW1hIV2MjNlJIfHof": {
+      "lastFullSyncAt": "2026-12-05T01:06:11.929Z"
+    }
   }
 }
