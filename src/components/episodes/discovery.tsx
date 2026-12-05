@@ -1,7 +1,7 @@
 'use client'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, Search, Shuffle, SlidersHorizontal, X } from 'lucide-react'
+import { Search, Shuffle, SlidersHorizontal, X } from 'lucide-react'
 import type { EpisodeCard as Card, Paginated, SortKey, WatchedFilter } from '@/types'
 import { EpisodeGrid } from './episode-grid'
 import { GridSkeleton } from '@/components/ui/skeleton'
@@ -21,49 +21,51 @@ export interface Filters {
 }
 
 const SORTS: { value: SortKey; label: string }[] = [
-  { value: 'newest', label: 'Newest First' },
-  { value: 'oldest', label: 'Oldest First' },
-  { value: 'unwatched', label: 'Unwatched First' },
-  { value: 'most-watched', label: 'Most Watched' },
-  { value: 'longest', label: 'Longest First' },
-  { value: 'shuffle', label: 'Random Shuffle' },
+  { value: 'newest', label: 'Newest first' },
+  { value: 'oldest', label: 'Oldest first' },
+  { value: 'unwatched', label: 'Unwatched first' },
+  { value: 'most-watched', label: 'Most watched' },
+  { value: 'longest', label: 'Longest first' },
+  { value: 'shuffle', label: 'Random shuffle' },
 ]
 
 const LIMIT = 24
-/** Horizontally scrolling strip of episode-number range chips. */
-function RangeStrip({ value, lastEpisode, onChange }: { value: string; lastEpisode: number; onChange: (v: string) => void }) {
+
+/** Shared look for the radio-style chips used in the filter modal. */
+const chipCls = (active: boolean) =>
+  `min-h-11 border px-3 text-[0.7rem] uppercase tabular-nums tracking-(--tracking-tight-label) transition-colors ${
+    active ? 'border-gold bg-gold text-noir' : 'border-line text-stone hover:border-gold hover:text-ivory'
+  }`
+
+/** Wrapping grid of episode-number range chips (4801–4900, 4701–4800 …). */
+function RangeGrid({ value, lastEpisode, onChange }: { value: string; lastEpisode: number; onChange: (v: string) => void }) {
   const ranges = useMemo(() => buildRanges(lastEpisode), [lastEpisode])
-  const track = useRef<HTMLDivElement>(null)
-  // Keep the selected chip in view (e.g. after loading /episodes?range=1201-1300).
-  useEffect(() => {
-    const el = track.current?.querySelector<HTMLElement>('[aria-checked="true"]')
-    el?.scrollIntoView({ block: 'nearest', inline: 'center' })
-  }, [value])
-  const scroll = (dir: 1 | -1) => track.current?.scrollBy({ left: dir * track.current.clientWidth * 0.8, behavior: 'smooth' })
-  const chip = (active: boolean) =>
-    `shrink-0 min-h-9 border px-4 text-[0.65rem] uppercase tabular-nums tracking-(--tracking-tight-label) transition-colors ${
-      active ? 'border-gold bg-gold text-noir' : 'border-line text-stone hover:border-gold hover:text-ivory'
-    }`
   if (lastEpisode < 1) return null
   return (
-    <div className="mt-4 flex items-center gap-2">
-      <button type="button" className="btn-icon hidden size-9 shrink-0 sm:inline-flex" aria-label="Scroll episode ranges left" onClick={() => scroll(-1)}>
-        <ChevronLeft className="size-4" strokeWidth={1.25} />
+    <div className="grid max-h-60 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4" role="radiogroup" aria-label="Episode number range">
+      <button type="button" role="radio" aria-checked={!value} onClick={() => onChange('')} className={chipCls(!value)}>
+        All
       </button>
-      <div ref={track} className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto scroll-smooth" role="radiogroup" aria-label="Episode number range">
-        <button type="button" role="radio" aria-checked={!value} onClick={() => onChange('')} className={chip(!value)}>
-          All
+      {ranges.map((r) => (
+        <button key={r.value} type="button" role="radio" aria-checked={value === r.value} onClick={() => onChange(r.value)} className={chipCls(value === r.value)}>
+          {r.label}
         </button>
-        {ranges.map((r) => (
-          <button key={r.value} type="button" role="radio" aria-checked={value === r.value} onClick={() => onChange(r.value)} className={chip(value === r.value)}>
-            {r.label}
-          </button>
-        ))}
-      </div>
-      <button type="button" className="btn-icon hidden size-9 shrink-0 sm:inline-flex" aria-label="Scroll episode ranges right" onClick={() => scroll(1)}>
-        <ChevronRight className="size-4" strokeWidth={1.25} />
-      </button>
+      ))}
     </div>
+  )
+}
+
+/** One numbered block inside the filter modal. */
+function Section({ step, title, children }: { step: string; title: string; children: ReactNode }) {
+  return (
+    <section className="grid gap-3">
+      <header className="flex items-center gap-3">
+        <span className="font-display text-sm italic text-gold">{step}</span>
+        <h3 className="meta">{title}</h3>
+        <span className="h-px flex-1 bg-line" />
+      </header>
+      {children}
+    </section>
   )
 }
 
@@ -208,19 +210,26 @@ export function Discovery({
   }, [loadMore])
 
   const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }))
-  const activeCount = [filters.year, filters.storyline, filters.status !== 'all' ? 'x' : ''].filter(Boolean).length
+  // Everything in the modal counts toward the badge; the default sort ("Newest first") does not.
+  const activeCount = [
+    filters.year,
+    filters.storyline,
+    filters.range,
+    filters.status !== 'all' ? 'x' : '',
+    filters.sort !== 'newest' ? 'x' : '',
+  ].filter(Boolean).length
   const showSkeleton = state.key !== queryKey || (state.loading && state.page === 0)
 
   const selectCls = 'field appearance-none bg-[length:10px] bg-[right_1rem_center] bg-no-repeat pr-10 text-xs uppercase tracking-(--tracking-tight-label)'
   const chevron = { backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23CBB68B' fill='none'/%3E%3C/svg%3E\")" }
 
-  // Mobile: lock page scroll behind the filter sheet and let Escape close it.
+  // Lock page scroll behind the filter modal and let Escape close it.
   useEffect(() => {
     if (!panelOpen) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setPanelOpen(false)
     window.addEventListener('keydown', onKey)
     const prev = document.documentElement.style.overflow
-    if (window.matchMedia('(max-width: 639px)').matches) document.documentElement.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('keydown', onKey)
       document.documentElement.style.overflow = prev
@@ -263,13 +272,29 @@ export function Discovery({
       ))}
     </div>
   )
+  const sortChips = (
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Sort episodes">
+      {SORTS.map((s) => (
+        <button
+          key={s.value}
+          type="button"
+          role="radio"
+          aria-checked={filters.sort === s.value}
+          onClick={() => set({ sort: s.value, seed: s.value === 'shuffle' ? Math.floor(Math.random() * 1e9) : filters.seed })}
+          className={chipCls(filters.sort === s.value)}
+        >
+          {s.label}
+        </button>
+      ))}
+    </div>
+  )
 
   return (
     <div className="page">
-      {/* Controls */}
+      {/* Controls: search + filter button only */}
       <div className="sticky top-16 z-30 -mx-5 border-b border-line bg-noir/90 px-5 py-4 backdrop-blur-md sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="relative min-w-0 flex-1 basis-64">
+        <div className="flex items-center gap-3">
+          <label className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-gold" strokeWidth={1.25} />
             <input
               value={qInput}
@@ -280,74 +305,75 @@ export function Discovery({
               type="search"
             />
           </label>
-          <select aria-label="Sort episodes" value={filters.sort} onChange={(e) => set({ sort: e.target.value as SortKey, seed: e.target.value === 'shuffle' ? Math.floor(Math.random() * 1e9) : filters.seed })} className={`${selectCls} w-auto min-w-48`} style={chevron}>
-            {SORTS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-          {filters.sort === 'shuffle' && (
-            <button type="button" className="btn-icon" aria-label="Reshuffle" title="Reshuffle" onClick={() => set({ seed: Math.floor(Math.random() * 1e9) })}>
-              <Shuffle className="size-4" strokeWidth={1.25} />
-            </button>
-          )}
           <button
             type="button"
             onClick={() => setPanelOpen((o) => !o)}
             aria-expanded={panelOpen}
             aria-haspopup="dialog"
             aria-label={activeCount ? `Filters, ${activeCount} active` : 'Filters'}
-            className={`btn btn-outline relative size-11 shrink-0 rounded-full px-0 sm:w-auto sm:rounded-none sm:px-6 ${activeCount ? 'border-gold text-gold' : ''}`}
+            className={`btn btn-outline relative h-11 shrink-0 gap-2 px-4 sm:px-6 ${activeCount ? 'border-gold text-gold' : ''}`}
           >
             <SlidersHorizontal className="size-4" strokeWidth={1.25} />
-            <span className="hidden sm:inline">Filters{activeCount ? ` · ${activeCount}` : ''}</span>
+            <span>Filters</span>
             {activeCount > 0 && (
-              <span className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-gold text-[0.6rem] font-semibold leading-none text-noir sm:hidden">{activeCount}</span>
+              <span className="grid min-w-5 place-items-center rounded-full bg-gold px-1.5 text-[0.6rem] font-semibold leading-5 text-noir">{activeCount}</span>
             )}
           </button>
         </div>
-        {panelOpen && (
-          <div className="mt-4 hidden gap-3 sm:grid sm:grid-cols-3">
-            {yearSelect}
-            {storylineSelect}
-            {statusToggle}
-          </div>
-        )}
-        <RangeStrip value={filters.range} lastEpisode={latest} onChange={(range) => set({ range })} />
       </div>
 
       {panelOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[60] sm:hidden" role="dialog" aria-modal="true" aria-label="Filter episodes">
-            <button type="button" aria-label="Close filters" className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setPanelOpen(false)} />
-            <div className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col border-t border-line-strong bg-noir-2 pb-[env(safe-area-inset-bottom)]">
-              <div className="flex items-center justify-between border-b border-line px-5 py-4">
-                <h2 className="font-display text-xl italic text-ivory">Filters{activeCount ? ` · ${activeCount}` : ''}</h2>
+          <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Filter episodes">
+            <button type="button" aria-label="Close filters" className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setPanelOpen(false)} />
+            <div className="absolute inset-x-0 bottom-0 flex max-h-[90dvh] flex-col rounded-t-3xl border-t border-line-strong bg-noir-2 pb-[env(safe-area-inset-bottom)] shadow-2xl sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[42rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-none sm:border">
+              {/* Header */}
+              <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
+                <div>
+                  <p className="meta text-gold">Refine the reel</p>
+                  <h2 className="font-display text-2xl italic text-ivory">
+                    Filters{activeCount ? <span className="ml-2 text-gold">· {activeCount} active</span> : null}
+                  </h2>
+                </div>
                 <button type="button" className="btn-icon rounded-full" aria-label="Close filters" onClick={() => setPanelOpen(false)}>
                   <X className="size-4" strokeWidth={1.25} />
                 </button>
               </div>
-              <div className="grid gap-5 overflow-y-auto p-5">
-                <div className="grid gap-2">
-                  <span className="meta">Release year</span>
-                  {yearSelect}
-                </div>
-                <div className="grid gap-2">
-                  <span className="meta">Storyline</span>
-                  {storylineSelect}
-                </div>
-                <div className="grid gap-2">
-                  <span className="meta">Status</span>
-                  {statusToggle}
-                </div>
+
+              {/* Body */}
+              <div className="grid gap-8 overflow-y-auto px-6 py-6">
+                <Section step="01" title="Sort by">
+                  {sortChips}
+                  {filters.sort === 'shuffle' && (
+                    <button type="button" className="btn btn-outline justify-self-start gap-2" onClick={() => set({ seed: Math.floor(Math.random() * 1e9) })}>
+                      <Shuffle className="size-4" strokeWidth={1.25} /> Reshuffle
+                    </button>
+                  )}
+                </Section>
+
+                {latest > 0 && (
+                  <Section step="02" title="Episode range">
+                    <RangeGrid value={filters.range} lastEpisode={latest} onChange={(range) => set({ range })} />
+                  </Section>
+                )}
+
+                <Section step="03" title="Release year">{yearSelect}</Section>
+                <Section step="04" title="Storyline">{storylineSelect}</Section>
+                <Section step="05" title="Watched status">{statusToggle}</Section>
               </div>
-              <div className="flex gap-3 border-t border-line p-5">
-                <button type="button" className="btn btn-outline flex-1" disabled={!activeCount} onClick={() => set({ year: '', storyline: '', status: 'all' })}>
+
+              {/* Footer */}
+              <div className="flex gap-3 border-t border-line px-6 py-5">
+                <button
+                  type="button"
+                  className="btn btn-outline flex-1"
+                  disabled={!activeCount && !filters.q}
+                  onClick={() => set({ year: '', storyline: '', status: 'all', range: '', sort: 'newest' })}
+                >
                   Reset
                 </button>
-                <button type="button" className="btn btn-gold flex-1" onClick={() => setPanelOpen(false)}>
-                  {showSkeleton ? 'Show results' : `Show ${state.total.toLocaleString('en-IN')}`}
+                <button type="button" className="btn btn-gold flex-[2]" onClick={() => setPanelOpen(false)}>
+                  {showSkeleton ? 'Show results' : `Show ${state.total.toLocaleString('en-IN')} episode${state.total === 1 ? '' : 's'}`}
                 </button>
               </div>
             </div>
@@ -355,19 +381,19 @@ export function Discovery({
           document.body,
         )}
 
-      <div className="flex items-center justify-between py-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-6">
         <p className="meta" aria-live="polite">
           {showSkeleton ? 'Loading…' : `${state.total.toLocaleString('en-IN')} episode${state.total === 1 ? '' : 's'}`}
           {filters.range && !showSkeleton && <> · Ep. {filters.range.replace('-', '–')}</>}
           {filters.q && !showSkeleton && <> for “{filters.q}”</>}
         </p>
-        {(activeCount > 0 || filters.q || filters.range) && (
+        {(activeCount > 0 || filters.q) && (
           <button
             type="button"
             className="inline-flex items-center gap-1.5 meta hover:text-gold"
             onClick={() => {
               setQInput('')
-              setFilters({ ...initialFilters, q: '', year: '', storyline: '', range: '', status: 'all', sort: filters.sort })
+              setFilters({ ...initialFilters, q: '', year: '', storyline: '', range: '', status: 'all', sort: 'newest' })
             }}
           >
             <X className="size-3" /> Clear filters
