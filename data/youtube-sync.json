@@ -12,10 +12,26 @@
     "UCw7xjxzbMwgBSmbeYwqYRMg": {
       "uploadsPlaylistId": "UUw7xjxzbMwgBSmbeYwqYRMg",
       "lastFullSyncAt": "2026-12-05T01:06:02.935Z"
+    },
+    "UCOQNJjhXwvAScuELTT_i7cQ": {
+      "uploadsPlaylistId": "UUOQNJjhXwvAScuELTT_i7cQ",
+      "lastFullSyncAt": "2026-12-05T13:10:36.971Z"
+    },
+    "UC54_ux4BnaJwkVFn5M391XQ": {
+      "uploadsPlaylistId": "UU54_ux4BnaJwkVFn5M391XQ",
+      "lastFullSyncAt": "2026-12-05T13:12:45.214Z"
+    },
+    "UCZhFiJuZE-s8RtSDOP71tFA": {
+      "uploadsPlaylistId": "UUZhFiJuZE-s8RtSDOP71tFA",
+      "lastFullSyncAt": "2026-12-05T13:13:49.838Z"
+    },
+    "UCKQmk5O-92YNqHgH8W5pq3A": {
+      "uploadsPlaylistId": "UUKQmk5O-92YNqHgH8W5pq3A",
+      "lastFullSyncAt": "2026-12-05T13:14:07.268Z"
     }
   },
-  "lastSuccessAt": "2026-12-05T01:00:09.992Z",
-  "lastAttemptAt": "2026-12-05T01:00:09.992Z",
+  "lastSuccessAt": "2026-12-05T13:08:27.182Z",
+  "lastAttemptAt": "2026-12-05T13:08:27.182Z",
   "lastError": null,
   "quotaHistory": [
     {
@@ -32,6 +48,11 @@
       "date": "2026-12-04",
       "used": 1317,
       "requests": 1317
+    },
+    {
+      "date": "2026-12-05",
+      "used": 1420,
+      "requests": 1420
     }
   ],
   "runs": [
@@ -70,20 +91,36 @@
       "unmatched": 56577,
       "unitsUsed": 1317,
       "message": "Added 2094, updated 1949, unchanged 0."
+    },
+    {
+      "at": "2026-12-05T13:08:27.182Z",
+      "mode": "auto",
+      "status": "success",
+      "added": 487,
+      "updated": 3273,
+      "unchanged": 0,
+      "duplicatesSkipped": 1603,
+      "unmatched": 60199,
+      "unitsUsed": 1420,
+      "message": "Added 487, updated 3273, unchanged 0."
     }
   ],
   "quota": {
-    "date": "2026-12-04",
-    "used": 1317,
-    "requests": 1317,
+    "date": "2026-12-05",
+    "used": 1420,
+    "requests": 1420,
     "byOperation": {
+      "channels.list": {
+        "requests": 4,
+        "units": 4
+      },
       "playlistItems.list": {
-        "requests": 1236,
-        "units": 1236
+        "requests": 1340,
+        "units": 1340
       },
       "videos.list": {
-        "requests": 81,
-        "units": 81
+        "requests": 76,
+        "units": 76
       }
     },
     "exhaustedOn": null
@@ -92,6 +129,15 @@
   "playlists": {
     "PLu-aQw7p1PR-NLR0NW1hIV2MjNlJIfHof": {
       "lastFullSyncAt": "2026-12-05T01:06:11.929Z"
+    },
+    "PLPbh-P_C0BzSxhJ6UCi6tgujD-FsAy0sw": {
+      "lastFullSyncAt": "2026-12-05T13:14:26.298Z"
+    },
+    "PLPbh-P_C0BzRYOkpGxKL-6QmvYSL_ZuCu": {
+      "lastFullSyncAt": "2026-12-05T13:14:48.942Z"
+    },
+    "PLPbh-P_C0BzSk2_rPKNCDcjNAA8vaDN-E": {
+      "lastFullSyncAt": "2026-12-05T13:15:35.400Z"
     }
   }
 }
