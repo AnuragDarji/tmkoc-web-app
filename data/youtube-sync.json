@@ -30,8 +30,8 @@
       "lastFullSyncAt": "2026-12-05T13:14:07.268Z"
     }
   },
-  "lastSuccessAt": "2026-12-06T07:39:24.006Z",
-  "lastAttemptAt": "2026-12-06T07:39:24.006Z",
+  "lastSuccessAt": "2026-12-06T20:35:41.604Z",
+  "lastAttemptAt": "2026-12-06T20:35:41.604Z",
   "lastError": null,
   "quotaHistory": [
     {
@@ -53,6 +53,11 @@
       "date": "2026-12-05",
       "used": 2940,
       "requests": 2940
+    },
+    {
+      "date": "2026-12-06",
+      "used": 763,
+      "requests": 763
     }
   ],
   "runs": [
@@ -127,24 +132,32 @@
       "unmatched": 31879,
       "unitsUsed": 760,
       "message": "Added 0, updated 1707, unchanged 0."
+    },
+    {
+      "at": "2026-12-06T20:35:41.604Z",
+      "mode": "auto",
+      "status": "success",
+      "added": 3,
+      "updated": 1711,
+      "unchanged": 0,
+      "duplicatesSkipped": 1425,
+      "unmatched": 32012,
+      "unitsUsed": 763,
+      "message": "Added 3, updated 1711, unchanged 0."
     }
   ],
   "quota": {
-    "date": "2026-12-05",
-    "used": 2940,
-    "requests": 2940,
+    "date": "2026-12-06",
+    "used": 763,
+    "requests": 763,
     "byOperation": {
-      "channels.list": {
-        "requests": 4,
-        "units": 4
-      },
       "playlistItems.list": {
-        "requests": 2790,
-        "units": 2790
+        "requests": 728,
+        "units": 728
       },
       "videos.list": {
-        "requests": 146,
-        "units": 146
+        "requests": 35,
+        "units": 35
       }
     },
     "exhaustedOn": null
@@ -155,13 +168,13 @@
       "lastFullSyncAt": "2026-12-05T01:06:11.929Z"
     },
     "PLPbh-P_C0BzSxhJ6UCi6tgujD-FsAy0sw": {
-      "lastFullSyncAt": "2026-12-06T07:41:24.867Z"
+      "lastFullSyncAt": "2026-12-06T20:38:19.431Z"
     },
     "PLPbh-P_C0BzRYOkpGxKL-6QmvYSL_ZuCu": {
-      "lastFullSyncAt": "2026-12-06T07:41:43.992Z"
+      "lastFullSyncAt": "2026-12-06T20:38:41.165Z"
     },
     "PLPbh-P_C0BzSk2_rPKNCDcjNAA8vaDN-E": {
-      "lastFullSyncAt": "2026-12-06T07:42:19.394Z"
+      "lastFullSyncAt": "2026-12-06T20:39:21.996Z"
     }
   }
 }
