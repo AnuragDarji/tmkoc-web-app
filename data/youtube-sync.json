@@ -30,8 +30,8 @@
       "lastFullSyncAt": "2026-12-05T13:14:07.268Z"
     }
   },
-  "lastSuccessAt": "2026-12-08T18:34:57.153Z",
-  "lastAttemptAt": "2026-12-08T18:34:57.153Z",
+  "lastSuccessAt": "2026-12-09T11:30:56.851Z",
+  "lastAttemptAt": "2026-12-09T11:30:56.851Z",
   "lastError": null,
   "quotaHistory": [
     {
@@ -66,6 +66,11 @@
     },
     {
       "date": "2026-12-08",
+      "used": 766,
+      "requests": 766
+    },
+    {
+      "date": "2026-12-09",
       "used": 766,
       "requests": 766
     }
@@ -190,10 +195,22 @@
       "unmatched": 32129,
       "unitsUsed": 766,
       "message": "Added 2, updated 1714, unchanged 0."
+    },
+    {
+      "at": "2026-12-09T11:30:56.851Z",
+      "mode": "auto",
+      "status": "success",
+      "added": 5,
+      "updated": 1714,
+      "unchanged": 0,
+      "duplicatesSkipped": 1416,
+      "unmatched": 32134,
+      "unitsUsed": 766,
+      "message": "Added 5, updated 1714, unchanged 0."
     }
   ],
   "quota": {
-    "date": "2026-12-08",
+    "date": "2026-12-09",
     "used": 766,
     "requests": 766,
     "byOperation": {
@@ -214,13 +231,13 @@
       "lastFullSyncAt": "2026-12-05T01:06:11.929Z"
     },
     "PLPbh-P_C0BzSxhJ6UCi6tgujD-FsAy0sw": {
-      "lastFullSyncAt": "2026-12-08T18:37:13.933Z"
+      "lastFullSyncAt": "2026-12-09T11:33:20.149Z"
     },
     "PLPbh-P_C0BzRYOkpGxKL-6QmvYSL_ZuCu": {
-      "lastFullSyncAt": "2026-12-08T18:37:31.555Z"
+      "lastFullSyncAt": "2026-12-09T11:33:36.925Z"
     },
     "PLPbh-P_C0BzSk2_rPKNCDcjNAA8vaDN-E": {
-      "lastFullSyncAt": "2026-12-08T18:38:05.405Z"
+      "lastFullSyncAt": "2026-12-09T11:34:10.649Z"
     }
   }
 }
