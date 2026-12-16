@@ -30,8 +30,8 @@
       "lastFullSyncAt": "2026-12-05T13:14:07.268Z"
     }
   },
-  "lastSuccessAt": "2026-12-15T13:59:14.862Z",
-  "lastAttemptAt": "2026-12-15T13:59:14.862Z",
+  "lastSuccessAt": "2026-12-16T08:38:08.614Z",
+  "lastAttemptAt": "2026-12-16T08:38:08.614Z",
   "lastError": null,
   "quotaHistory": [
     {
@@ -103,6 +103,11 @@
       "date": "2026-12-15",
       "used": 773,
       "requests": 773
+    },
+    {
+      "date": "2026-12-16",
+      "used": 774,
+      "requests": 774
     }
   ],
   "runs": [
@@ -333,16 +338,28 @@
       "unmatched": 32477,
       "unitsUsed": 773,
       "message": "Added 7, updated 1713, unchanged 2."
+    },
+    {
+      "at": "2026-12-16T08:38:08.614Z",
+      "mode": "auto",
+      "status": "success",
+      "added": 4,
+      "updated": 1719,
+      "unchanged": 0,
+      "duplicatesSkipped": 1414,
+      "unmatched": 32475,
+      "unitsUsed": 774,
+      "message": "Added 4, updated 1719, unchanged 0."
     }
   ],
   "quota": {
-    "date": "2026-12-15",
-    "used": 773,
-    "requests": 773,
+    "date": "2026-12-16",
+    "used": 774,
+    "requests": 774,
     "byOperation": {
       "playlistItems.list": {
-        "requests": 738,
-        "units": 738
+        "requests": 739,
+        "units": 739
       },
       "videos.list": {
         "requests": 35,
@@ -357,13 +374,13 @@
       "lastFullSyncAt": "2026-12-05T01:06:11.929Z"
     },
     "PLPbh-P_C0BzSxhJ6UCi6tgujD-FsAy0sw": {
-      "lastFullSyncAt": "2026-12-15T14:01:56.201Z"
+      "lastFullSyncAt": "2026-12-16T08:40:13.916Z"
     },
     "PLPbh-P_C0BzRYOkpGxKL-6QmvYSL_ZuCu": {
-      "lastFullSyncAt": "2026-12-15T14:02:12.982Z"
+      "lastFullSyncAt": "2026-12-16T08:40:31.140Z"
     },
     "PLPbh-P_C0BzSk2_rPKNCDcjNAA8vaDN-E": {
-      "lastFullSyncAt": "2026-12-15T14:02:46.239Z"
+      "lastFullSyncAt": "2026-12-16T08:41:02.190Z"
     }
   }
 }
