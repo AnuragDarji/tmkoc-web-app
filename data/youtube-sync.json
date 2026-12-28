@@ -30,8 +30,8 @@
       "lastFullSyncAt": "2026-12-05T13:14:07.268Z"
     }
   },
-  "lastSuccessAt": "2026-12-28T06:44:05.329Z",
-  "lastAttemptAt": "2026-12-28T06:44:05.329Z",
+  "lastSuccessAt": "2026-12-28T22:31:57.453Z",
+  "lastAttemptAt": "2026-12-28T22:31:57.453Z",
   "lastError": null,
   "quotaHistory": [
     {
@@ -163,21 +163,14 @@
       "date": "2026-12-27",
       "used": 1579,
       "requests": 1579
+    },
+    {
+      "date": "2026-12-28",
+      "used": 791,
+      "requests": 791
     }
   ],
   "runs": [
-    {
-      "at": "2026-12-17T13:12:19.826Z",
-      "mode": "auto",
-      "status": "success",
-      "added": 0,
-      "updated": 1718,
-      "unchanged": 0,
-      "duplicatesSkipped": 1423,
-      "unmatched": 32604,
-      "unitsUsed": 775,
-      "message": "Added 0, updated 1718, unchanged 0."
-    },
     {
       "at": "2026-12-17T22:08:44.965Z",
       "mode": "auto",
@@ -525,20 +518,32 @@
       "unmatched": 33303,
       "unitsUsed": 790,
       "message": "Added 3, updated 1733, unchanged 0."
+    },
+    {
+      "at": "2026-12-28T22:31:57.453Z",
+      "mode": "auto",
+      "status": "success",
+      "added": 3,
+      "updated": 1733,
+      "unchanged": 0,
+      "duplicatesSkipped": 1416,
+      "unmatched": 33359,
+      "unitsUsed": 791,
+      "message": "Added 3, updated 1733, unchanged 0."
     }
   ],
   "quota": {
-    "date": "2026-12-27",
-    "used": 1579,
-    "requests": 1579,
+    "date": "2026-12-28",
+    "used": 791,
+    "requests": 791,
     "byOperation": {
       "playlistItems.list": {
-        "requests": 1509,
-        "units": 1509
+        "requests": 756,
+        "units": 756
       },
       "videos.list": {
-        "requests": 70,
-        "units": 70
+        "requests": 35,
+        "units": 35
       }
     },
     "exhaustedOn": null
@@ -549,13 +554,13 @@
       "lastFullSyncAt": "2026-12-05T01:06:11.929Z"
     },
     "PLPbh-P_C0BzSxhJ6UCi6tgujD-FsAy0sw": {
-      "lastFullSyncAt": "2026-12-28T06:46:06.482Z"
+      "lastFullSyncAt": "2026-12-28T22:34:24.453Z"
     },
     "PLPbh-P_C0BzRYOkpGxKL-6QmvYSL_ZuCu": {
-      "lastFullSyncAt": "2026-12-28T06:46:21.507Z"
+      "lastFullSyncAt": "2026-12-28T22:34:42.759Z"
     },
     "PLPbh-P_C0BzSk2_rPKNCDcjNAA8vaDN-E": {
-      "lastFullSyncAt": "2026-12-28T06:46:50.761Z"
+      "lastFullSyncAt": "2026-12-28T22:35:17.103Z"
     }
   }
 }
